@@ -3,9 +3,9 @@ main = "src/index.js"
 compatibility_date = "2026-05-25"
 account_id = "ecebdd0071598823afe0586d3d92b31f"
 
-# Cron: every minute, walks all subscriptions and sends due notifications.
+# Cron: every 2 minutes, walks all subscriptions and sends due notifications.
 [triggers]
-crons = ["* * * * *"]
+crons = ["*/2 * * * *"]
 
 # KV namespace binding. The "id" is filled in after running:
 #   npx wrangler kv:namespace create SUBS

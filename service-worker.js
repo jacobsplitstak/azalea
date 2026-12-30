@@ -2,11 +2,12 @@
 // Provides offline access and handles scheduled / clicked notifications.
 //
 // Cache strategy:
-//   - Network-first for HTML and JSON (so updates ship without a reload trap)
+//   - Network-first for HTML and JSON (so updates ship without a reload trap),
+//     falling back to the cached copy after 4 seconds or on a server error
 //   - Cache-first for static assets (icon, etc.)
 // Bump CACHE_VERSION any time the cached asset list changes.
 
-const CACHE_VERSION = 'azalea-v4';
+const CACHE_VERSION = 'azalea-v5';
 const PRECACHE = [
   './',
   './index.html',
@@ -65,20 +66,22 @@ self.addEventListener('fetch', (event) => {
 
   if (isDoc || isJson) {
     // Network-first for HTML / JSON.
-    event.respondWith((async () => {
-      try {
-        const resp = await fetch(req);
-        if (resp && resp.ok) {
-          const cache = await caches.open(CACHE_VERSION);
-          cache.put(req, resp.clone());
-        }
-        return resp;
-      } catch (e) {
-        const cached = await caches.match(req);
-        if (cached) return cached;
-        const fallback = await caches.match('./fertility-tracker.html');
-        return fallback || OFFLINE_RESPONSE();
+    const network = fetch(req).then(async (resp) => {
+      if (resp.ok) {
+        const cache = await caches.open(CACHE_VERSION);
+        await cache.put(req, resp.clone());
       }
+      return resp;
+    });
+    event.waitUntil(network.catch(() => {}));  // a slow reply still refreshes the cache
+    event.respondWith((async () => {
+      const slow = new Promise((resolve) => setTimeout(resolve, 4000));
+      let resp = await Promise.race([network.catch(() => null), slow]);
+      if (resp && resp.status < 500) return resp;
+      const cached = await caches.match(req) || (isDoc && await caches.match('./fertility-tracker.html'));
+      if (cached) return cached;
+      resp = resp || await network.catch(() => null);
+      return resp || OFFLINE_RESPONSE();
     })());
     return;
   }
@@ -137,11 +140,4 @@ self.addEventListener('notificationclick', (event) => {
       await self.clients.openWindow('./fertility-tracker.html');
     }
   })());
-});
-
-// Allow the page to ask the SW to clear caches (used by "Clear all data").
-self.addEventListener('message', (event) => {
-  if (event.data === 'CLEAR_CACHE') {
-    event.waitUntil(caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k)))));
-  }
 });

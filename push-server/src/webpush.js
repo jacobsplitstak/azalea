@@ -65,6 +65,18 @@ async function importVapidPrivateKey(b64uD) {
   );
 }
 
+// A JWT is valid for 12h and is per push-service origin, so reuse it for up to
+// 6h within an isolate instead of re-signing for every message.
+const jwtCache = new Map();
+async function vapidJwt(audience, env) {
+  const id = audience + '|' + env.VAPID_PUBLIC_KEY;
+  const hit = jwtCache.get(id);
+  if (hit && hit.until > Date.now()) return hit.jwt;
+  const jwt = await buildVapidJwt(audience, env);
+  jwtCache.set(id, { jwt, until: Date.now() + 6 * 60 * 60 * 1000 });
+  return jwt;
+}
+
 async function buildVapidJwt(audience, env) {
   globalThis._azaleaVapidEnv = env;
   const header = bytesToB64u(enc.encode(JSON.stringify({ alg: 'ES256', typ: 'JWT' })));
@@ -165,12 +177,24 @@ async function encryptPayload(plaintext, clientP256dh, clientAuth) {
   return concat(header, ciphertext);
 }
 
+// True when the keys can actually be used to encrypt. Accepts base64url and
+// plain base64, because older clients may send either.
+export async function validKeys(keys) {
+  try {
+    const p = b64uToBytes(keys.p256dh);
+    const a = b64uToBytes(keys.auth);
+    if (p.length !== 65 || p[0] !== 4 || a.length !== 16) return false;
+    await crypto.subtle.importKey('raw', p, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+    return true;
+  } catch { return false; }
+}
+
 // ── Public sender ──────────────────────────────────────────────────────────
-export async function sendPush(subscription, payload, env) {
+export async function sendPush(subscription, payload, env, { ttl = 86400, timeoutMs = 10_000 } = {}) {
   const endpoint = subscription.endpoint;
   const url = new URL(endpoint);
   const audience = url.origin;
-  const jwt = await buildVapidJwt(audience, env);
+  const jwt = await vapidJwt(audience, env);
 
   const p256dh = b64uToBytes(subscription.keys.p256dh);
   const auth   = b64uToBytes(subscription.keys.auth);
@@ -180,11 +204,14 @@ export async function sendPush(subscription, payload, env) {
   const headers = {
     'Content-Type': 'application/octet-stream',
     'Content-Encoding': 'aes128gcm',
-    'TTL': '86400',
+    'TTL': String(ttl),
     'Authorization': `vapid t=${jwt}, k=${env.VAPID_PUBLIC_KEY}`,
   };
 
-  const resp = await fetch(endpoint, { method: 'POST', headers, body: encrypted });
+  const resp = await fetch(endpoint, {
+    method: 'POST', headers, body: encrypted,
+    signal: AbortSignal.timeout(timeoutMs), // one hung service must not stall the run
+  });
   if (!resp.ok) {
     const txt = await resp.text().catch(() => '');
     const err = new Error(`push failed ${resp.status}: ${txt}`);

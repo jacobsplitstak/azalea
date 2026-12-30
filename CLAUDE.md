@@ -26,87 +26,60 @@ and wants a clear, honest tool to time it well.
 
 1. User opens the app, sees the **Tracker** tab and a context-aware reminder
    banner at the top.
-2. User enters the first day of their last period, cycle length, period
-   length, and luteal phase length (sensible defaults are pre-filled).
+2. User enters the first day of their last period. Cycle, period and luteal
+   lengths are pre-filled with typical values.
 3. User taps **Calculate my fertile window** — results, phase timeline, and
    reminder banner update.
 4. User can switch to **Calendar** to mark actual period or ovulation days.
    Logged days override predictions and feed back into the cycle stats.
 5. **History** shows past cycles and surfaces pattern insights once at least
    two cycles are logged.
-6. **Guide** and **Best Practices** are reference content the user can browse
-   any time, filtered by category.
+6. **Learn** is reference content the user can browse or search any time.
 
 ## 4. Architecture
 
-- **One file, no build.** Everything lives in
-  [fertility-tracker.html](fertility-tracker.html) — HTML, CSS, vanilla JS,
-  all in one document. There is no bundler, no framework, no package manager.
-- **External dependency:** [Tabler Icons](https://tabler.io/icons) loaded from
-  a CDN for icon glyphs. Nothing else.
-- **State is in-memory only.** `loggedDays`, `skippedCycles`, daily-log entries,
-  etc. are lost on page refresh. This is a known limitation called out in the
-  `saveDailyLog` comment and is the single highest-priority follow-up.
-- **Mobile-first responsive.** Layout collapses to a single column under
-  480px. Wrapper caps at 700px on larger screens.
-- **Theme.** Light and dark mode supported via CSS variables under
-  `:root` and `@media (prefers-color-scheme: dark)`. Brand accent is
-  `#D4537E` (azalea pink). Phase colors are reused throughout — keep them
-  consistent (pink = period/ovulation, green = fertile, amber = luteal,
-  purple = test window, blue = follicular).
+- **App: one file, no build.** [fertility-tracker.html](fertility-tracker.html)
+  holds the HTML, CSS and vanilla JS. No bundler, framework or package manager.
+- **No third-party requests.** The Tabler icons in use are embedded as CSS masks
+  (`.ti-*` rules). To add one, copy its SVG from tabler.io/icons into the same
+  pattern. Don't link the CDN: a dead link once hid every icon.
+- **Installable PWA.** [service-worker.js](service-worker.js) handles offline use
+  and incoming notifications; [manifest.json](manifest.json) handles install.
+- **Data stays in `localStorage`** under `azalea-fertility-v1`. New fields must be
+  optional so old saves load. CSV is the backup format: new columns go last.
+- **Reminder server.** [push-server](push-server) is a Cloudflare Worker with KV
+  storage. It holds a push address plus reminder times and text while
+  notifications are on, nothing else. The privacy text in Settings must match.
+- **Theme.** Colours are CSS variables per theme. Midnight and Auto-dark hold the
+  same values in two blocks; change both. Phase colours are fixed: pink =
+  period/ovulation, green = fertile, amber = luteal, purple = test, blue =
+  follicular. Small text must keep 4.5:1 contrast in every theme.
+
+### How dates flow (read before touching predictions)
+- `getCycleData()` gives the cycle starting at the "last period" input.
+- `getCurrentCycle()` gives the cycle to show today. If the predicted period date
+  has passed with nothing entered, `late` is true and the view stays on the cycle
+  that just ended. **Never tell the user a predicted period has happened.**
+- `refreshAll()` redraws everything. Call it after any change to inputs or logs,
+  so the banner, cards, calendar and reminders can't disagree.
+- `addDays()` uses calendar dates. Never add multiples of 24 hours: it breaks
+  when the clocks change.
 
 ## 5. Core features (current state)
 
-### Tracker tab — [fertility-tracker.html:362](fertility-tracker.html#L362)
-- **Reminder banner** at the very top — context-aware. Icon, title, sub-text,
-  background color, and pill set all change with the current cycle phase
-  (`period`, `fertile`, `ovulation`, `luteal`, `test`, `none`). See
-  `updateBanner()` at [fertility-tracker.html:816](fertility-tracker.html#L816).
-- **Disclaimer card** explains that stats start as defaults and improve with
-  logged data.
-- **Cycle stats card** — three live metrics (cycle length, period length,
-  luteal phase) each showing whether the value is `default`, `manual`, or
-  `logged (avg of N cycles)`. Source labels are critical UX — do not remove.
-- **Inputs** — date of last period + three numbers, each with optional
-  plain-language help via a `?` button (`toggleHelp`).
-- **Calculate button** runs `calculate()` which derives ovulation, fertile
-  window, test date, and renders the six-bar phase timeline.
-- **Skip cycle bar** opens a modal that lists common reasons (illness,
-  stress, travel, medication, exercise/diet change, postpartum, other) and
-  excludes the chosen cycle from averages. State lives in `skippedCycles`.
-- **Optional daily symptom log** (collapsed by default) — cervical mucus
-  (4 plain-language options), BBT in °C, energy/mood chips, free-text notes.
-  Toggle pattern: `toggleOpt()`.
-
-### Calendar tab — [fertility-tracker.html:494](fertility-tracker.html#L494)
-- Monthly grid with prev/next navigation.
-- Three edit modes: **Period day**, **Ovulation day**, **Erase**. Taps
-  toggle in `toggleDay()`.
-- **Predicted vs logged** — predicted days render at `opacity: 0.5`; logged
-  days render solid. This visual distinction is core to the app's
-  honesty-about-uncertainty principle.
-- Legend always visible.
-
-### History tab — [fertility-tracker.html:522](fertility-tracker.html#L522)
-- Table built from period start dates the user logged on the Calendar.
-- Each row: start date, period length, cycle length bar, status badge
-  (Normal / Short / Long / Atypical / In progress).
-- Average cycle length displayed once at least one complete cycle exists.
-- **Pattern Insights** card appears at ≥2 logged cycles — analyzes variation,
-  flags short/long cycles, recommends OPKs or doctor visit where appropriate.
-
-### Guide tab — [fertility-tracker.html:541](fertility-tracker.html#L541)
-- Filterable accordions. Categories: Cycle basics, Menstruation, Ovulation,
-  OPKs, Conception, Early pregnancy.
-- Content lives in the `gData` array at
-  [fertility-tracker.html:1056](fertility-tracker.html#L1056).
-- Every entry ends with a `Sources:` citation.
-
-### Best Practices tab — [fertility-tracker.html:555](fertility-tracker.html#L555)
-- Same accordion pattern as Guide. Categories: Diet, Supplements, Lifestyle,
-  Male fertility, Timing.
-- Content lives in the `tData` array at
-  [fertility-tracker.html:1075](fertility-tracker.html#L1075).
+- **Tracker** — phase banner (with period-started buttons when due), result
+  cards, phase timeline, and the daily log: mucus, OPK, BBT in °F, mood, notes,
+  for any past day.
+- **Cycle** — the four inputs, and stats labelled `default`, `manual` or
+  `logged`. The labels are critical UX; do not remove.
+- **Calendar** — period, ovulation and erase modes. Logged days are solid,
+  predicted days dashed.
+- **History** — cycles with status and per-cycle atypical marking, pattern
+  insights, BBT chart, past daily logs.
+- **Learn** — searchable accordions from the `learnData` array. Every entry ends
+  with a `Sources:` line.
+- **Settings** — install, themes, opening tab, notifications, CSV backup,
+  printable summary, clear all data, What's new.
 
 ## 6. Development philosophy
 
@@ -140,9 +113,7 @@ The faded-vs-solid calendar styling, the `default / manual / logged` source
 labels on cycle stats, and the disclaimer banner all enforce this.
 
 ### e. Honest about limitations
-Per the published critique of period-tracker apps (cited inline at
-[fertility-tracker.html:116](fertility-tracker.html#L116) in the chat
-history), this app must always be clear that:
+This app must always be clear that:
 - Estimates degrade with irregular cycles.
 - Calendar math is a starting point, not a confirmation.
 - OPKs and BBT are more reliable than calendar prediction for pinpointing
@@ -171,28 +142,12 @@ not silently add them; if the user changes their mind, discuss first.
 | Generic nutrition / habit / sleep tracking | Out of scope; focused TTC users don't miss it |
 | Pregnancy mode | Separate scope — could be a future tab once TTC features are solid, not part of v1 |
 
-## 8. Highest-priority follow-ups
+## 8. Possible follow-ups
 
-In rough order of value:
-
-1. **Persistence.** Move `loggedDays`, `skippedCycles`, daily-log entries,
-   and last-used input values into `localStorage` so refresh doesn't wipe
-   them. This is the single biggest gap. See the comment in `saveDailyLog()`
-   at [fertility-tracker.html:712](fertility-tracker.html#L712).
-2. **Notifications / reminders.** The reminder banner currently only shows
-   when the app is open. A real reminder system (browser notifications or
-   a service worker push, depending on deployment target) would deliver on
-   the value of suggestion #3 from the review.
-3. **BBT chart.** BBT entry exists but the input isn't yet graphed or
-   used to confirm ovulation. The chart should overlay onto the cycle and
-   flag the post-ovulation temperature rise.
-4. **Cervical mucus history.** Same — the input exists but past values
-   aren't surfaced anywhere.
-5. **Export / share.** A "send my cycle data to my doctor" export
-   (CSV or PDF) would meaningfully help users have informed conversations.
-6. **Multi-cycle calendar view.** The current calendar is single-month.
-   A multi-month or "next 90 days" view would help users plan around
-   the fertile window.
+1. **Multi-month calendar view** for planning ahead.
+2. **Scale the reminder server.** KV's free write limit suits roughly 300 users
+   with daily reminders on. Past that, move to a Durable Object with alarms.
+3. **Rate limiting** on the server's `/subscribe` endpoint.
 
 ## 9. Things not to do
 
@@ -209,27 +164,41 @@ In rough order of value:
 ## 10. File layout
 
 ```
-.
-├── CLAUDE.md              — this file
-├── fertility-tracker.html — the app (single file, ~1135 lines)
-└── message (1).txt        — original chat history that shaped v1; keep for context
+CLAUDE.md               this file
+CHANGELOG.md            release history
+fertility-tracker.html  the app
+service-worker.js       offline + notifications
+manifest.json, icons/   install details
+index.html              redirect to the app
+tests/app.test.js       app logic tests
+push-server/            Cloudflare Worker, with tests in test/
+message (1).txt         original chat that shaped v1; keep for context
 ```
 
-## 11. Where things live inside the HTML
+## 11. Working on it
 
-| Concern | Location |
-|---|---|
-| CSS variables / theme | [fertility-tracker.html:11](fertility-tracker.html#L11) |
-| Tab markup | [fertility-tracker.html:351](fertility-tracker.html#L351) |
-| Reminder banner markup | [fertility-tracker.html:365](fertility-tracker.html#L365) |
-| Cycle stats card | [fertility-tracker.html:381](fertility-tracker.html#L381) |
-| Skip-cycle modal | [fertility-tracker.html:574](fertility-tracker.html#L574) |
-| Date utilities | [fertility-tracker.html:624](fertility-tracker.html#L624) |
-| `deriveStats()` (logged → cycle stats) | [fertility-tracker.html:736](fertility-tracker.html#L736) |
-| `getCycleData()` (inputs → predicted dates) | [fertility-tracker.html:801](fertility-tracker.html#L801) |
-| `updateBanner()` (phase-aware reminder) | [fertility-tracker.html:816](fertility-tracker.html#L816) |
-| `calculate()` | [fertility-tracker.html:885](fertility-tracker.html#L885) |
-| Calendar rendering | [fertility-tracker.html:939](fertility-tracker.html#L939) |
-| History + pattern insights | [fertility-tracker.html:982](fertility-tracker.html#L982) |
-| Guide content (`gData`) | [fertility-tracker.html:1056](fertility-tracker.html#L1056) |
-| Best Practices content (`tData`) | [fertility-tracker.html:1075](fertility-tracker.html#L1075) |
+- Preview: serve the folder over http (the service worker needs it), then open
+  `fertility-tracker.html`. Turning on notifications in a preview registers with
+  the **live** reminder server, so stub it or leave them off.
+- Test: `node tests/app.test.js`, and `npm test` inside `push-server`.
+- The app is live on GitHub Pages at https://jacobsplitstak.github.io/azalea/.
+  **Pushing `main` publishes to users.** The Worker deploys separately with
+  `npm run deploy` in `push-server`.
+- Never commit or print `push-server/vapid.txt` (private key).
+
+## 12. Updating the changelog
+
+Every change a user could notice gets an entry, in the same commit.
+
+1. Add a line to the top section of [CHANGELOG.md](CHANGELOG.md), under Added,
+   Changed, Fixed or Security and privacy. If the top version is already
+   released, start a new `## x.y.z — Unreleased` section.
+2. Say what the user will notice, in plain English, not which function changed.
+
+When releasing:
+
+1. Replace "Unreleased" with the date.
+2. In `fertility-tracker.html`, set `APP_VERSION` and add a short entry at the top
+   of the `CHANGELOG` array. That shows "Azalea was updated" once to each user.
+3. Bump `CACHE_VERSION` in `service-worker.js` if any cached file changed.
+4. Run both test suites, then push `main`.

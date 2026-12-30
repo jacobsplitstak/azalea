@@ -16,7 +16,6 @@
 <link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16.png">
 <link rel="shortcut icon" href="favicon.ico">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/tabler-icons.min.css">
 <style>
 /* ── RESET & BASE ── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -30,22 +29,30 @@
   --shadow-banner: 0 2px 4px rgba(20,12,16,.04), 0 12px 28px -12px rgba(20,12,16,.10);
 }
 
-/* ── THEME: Azalea Light (default) ── */
-:root, body[data-theme="light"] {
+/* ── THEME: Azalea Light (default; also Auto when the OS is light) ── */
+:root, body[data-theme="light"], body[data-theme="auto"] {
   --color-background-page: #FBF3F5;
   --color-background-primary: #ffffff;
   --color-background-secondary: #F7EEF2;
   --color-background-tertiary: #FBEAF0;
   --color-text-primary: #2A1A22;
   --color-text-secondary: #5C4A53;
-  --color-text-tertiary: #9C8B92;
+  --color-text-tertiary: #75646B;
   --color-border-primary: #E5D5DC;
   --color-border-secondary: #EFE2E7;
   --color-border-tertiary: #F4EBEF;
-  --accent: #E0327F;
+  --accent: #D42873;
   --accent-dark: #951142;
   --accent-soft: #FBEAF0;
   --accent-on: #ffffff;
+  --accent-text: #951142;   /* text on --accent-soft */
+  --danger: #B0263F;
+  --danger-border: #F4C0D1;
+  --ok: #0F6E56;
+  --pred-period: #C8467A;   /* predicted-day borders and dots */
+  --pred-fertile: #0F6E56;
+  --pred-ovulation: #D42873;
+  --pred-test: #534AB7;
 }
 
 /* ── THEME: Midnight (dark) ── */
@@ -56,7 +63,7 @@ body[data-theme="dark"] {
   --color-background-tertiary: #2E2735;
   --color-text-primary: #F2EAF0;
   --color-text-secondary: #B3A5B0;
-  --color-text-tertiary: #756A75;
+  --color-text-tertiary: #9A8D98;
   --color-border-primary: #3A3340;
   --color-border-secondary: #2E2934;
   --color-border-tertiary: #25212A;
@@ -64,6 +71,14 @@ body[data-theme="dark"] {
   --accent-dark: #BE2D70;
   --accent-soft: #3A1F31;
   --accent-on: #14101A;
+  --accent-text: #F25EA0;
+  --danger: #FF8FA3;
+  --danger-border: #6B3A48;
+  --ok: #5FD3B0;
+  --pred-period: #F28BB5;
+  --pred-fertile: #7FE0C0;
+  --pred-ovulation: #F25EA0;
+  --pred-test: #B9B4FF;
 }
 
 /* ── THEME: Lavender ── */
@@ -74,13 +89,14 @@ body[data-theme="lavender"] {
   --color-background-tertiary: #E7DCF4;
   --color-text-primary: #281A3A;
   --color-text-secondary: #5A4A6E;
-  --color-text-tertiary: #9C8DB0;
+  --color-text-tertiary: #706187;
   --color-border-primary: #D9CEEA;
   --color-border-secondary: #E7DCF4;
   --color-border-tertiary: #F0E9F8;
   --accent: #7A4FBF;
   --accent-dark: #4D2E84;
   --accent-soft: #EFE6FA;
+  --accent-text: #4D2E84;
   --accent-on: #ffffff;
 }
 
@@ -92,33 +108,18 @@ body[data-theme="sage"] {
   --color-background-tertiary: #DEEAD9;
   --color-text-primary: #1F2A1B;
   --color-text-secondary: #4A5C45;
-  --color-text-tertiary: #8B9C86;
+  --color-text-tertiary: #5F6F5A;
   --color-border-primary: #CFDEC8;
   --color-border-secondary: #DEEAD9;
   --color-border-tertiary: #E9F1E5;
-  --accent: #5D8A4E;
+  --accent: #4F7842;
+  --accent-text: #3D5E33;
   --accent-dark: #3D5E33;
   --accent-soft: #DEEAD9;
   --accent-on: #ffffff;
 }
 
-/* ── THEME: Auto (follows OS) ── */
-body[data-theme="auto"] {
-  --color-background-page: #FBF3F5;
-  --color-background-primary: #ffffff;
-  --color-background-secondary: #F7EEF2;
-  --color-background-tertiary: #FBEAF0;
-  --color-text-primary: #2A1A22;
-  --color-text-secondary: #5C4A53;
-  --color-text-tertiary: #9C8B92;
-  --color-border-primary: #E5D5DC;
-  --color-border-secondary: #EFE2E7;
-  --color-border-tertiary: #F4EBEF;
-  --accent: #E0327F;
-  --accent-dark: #951142;
-  --accent-soft: #FBEAF0;
-  --accent-on: #ffffff;
-}
+/* ── THEME: Auto when the OS is dark (keep in step with Midnight) ── */
 @media (prefers-color-scheme: dark) {
   body[data-theme="auto"] {
     --color-background-page: #14101A;
@@ -127,7 +128,7 @@ body[data-theme="auto"] {
     --color-background-tertiary: #2E2735;
     --color-text-primary: #F2EAF0;
     --color-text-secondary: #B3A5B0;
-    --color-text-tertiary: #756A75;
+    --color-text-tertiary: #9A8D98;
     --color-border-primary: #3A3340;
     --color-border-secondary: #2E2934;
     --color-border-tertiary: #25212A;
@@ -135,6 +136,14 @@ body[data-theme="auto"] {
     --accent-dark: #BE2D70;
     --accent-soft: #3A1F31;
     --accent-on: #14101A;
+    --accent-text: #F25EA0;
+    --danger: #FF8FA3;
+    --danger-border: #6B3A48;
+    --ok: #5FD3B0;
+    --pred-period: #F28BB5;
+    --pred-fertile: #7FE0C0;
+    --pred-ovulation: #F25EA0;
+    --pred-test: #B9B4FF;
   }
 }
 body {
@@ -142,7 +151,7 @@ body {
   background: var(--color-background-page);
   color: var(--color-text-primary);
   min-height: 100vh;
-  padding: 18px 16px 32px;
+  padding: 18px max(16px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   transition: background .25s ease;
@@ -185,6 +194,54 @@ body {
   overflow: hidden;
   box-shadow: var(--shadow-card);
 }
+
+/* ── ICONS ──
+   Tabler Icons (MIT, tabler.io/icons), only the ones used, embedded so they
+   work offline with no third-party request. Painted with the text colour. */
+.ti { display: inline-block; width: 1em; height: 1em; flex-shrink: 0; vertical-align: -.125em; background: currentColor; -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
+.ti-alert-circle{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0'/%3E%3Cpath d='M12 8v4'/%3E%3Cpath d='M12 16h.01'/%3E%3C/svg%3E")}
+.ti-alert-triangle{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 9v4'/%3E%3Cpath d='M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z'/%3E%3Cpath d='M12 16h.01'/%3E%3C/svg%3E")}
+.ti-arrow-up{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5l0 14'/%3E%3Cpath d='M18 11l-6 -6'/%3E%3Cpath d='M6 11l6 -6'/%3E%3C/svg%3E")}
+.ti-book-2{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 4v16h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12z'/%3E%3Cpath d='M19 16h-12a2 2 0 0 0 -2 2'/%3E%3Cpath d='M9 8h6'/%3E%3C/svg%3E")}
+.ti-brain{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15.5 13a3.5 3.5 0 0 0 -3.5 3.5v1a3.5 3.5 0 0 0 7 0v-1.8'/%3E%3Cpath d='M8.5 13a3.5 3.5 0 0 1 3.5 3.5v1a3.5 3.5 0 0 1 -7 0v-1.8'/%3E%3Cpath d='M17.5 16a3.5 3.5 0 0 0 0 -7h-.5'/%3E%3Cpath d='M19 9.3v-2.8a3.5 3.5 0 0 0 -7 0'/%3E%3Cpath d='M6.5 16a3.5 3.5 0 0 1 0 -7h.5'/%3E%3Cpath d='M5 9.3v-2.8a3.5 3.5 0 0 1 7 0v10'/%3E%3C/svg%3E")}
+.ti-calendar-off{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5h9a2 2 0 0 1 2 2v9m-.184 3.839a2 2 0 0 1 -1.816 1.161h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 1.158 -1.815'/%3E%3Cpath d='M16 3v4'/%3E%3Cpath d='M8 3v1'/%3E%3Cpath d='M4 11h7m4 0h5'/%3E%3Cpath d='M3 3l18 18'/%3E%3C/svg%3E")}
+.ti-calendar{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12z'/%3E%3Cpath d='M16 3v4'/%3E%3Cpath d='M8 3v4'/%3E%3Cpath d='M4 11h16'/%3E%3Cpath d='M11 15h1'/%3E%3Cpath d='M12 15v3'/%3E%3C/svg%3E")}
+.ti-check{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5l10 -10'/%3E%3C/svg%3E")}
+.ti-chevron-down{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6l6 -6'/%3E%3C/svg%3E")}
+.ti-chevron-left{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 6l-6 6l6 6'/%3E%3C/svg%3E")}
+.ti-chevron-right{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6l-6 6'/%3E%3C/svg%3E")}
+.ti-circle-dot{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0'/%3E%3Cpath d='M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0'/%3E%3C/svg%3E")}
+.ti-device-floppy{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2'/%3E%3Cpath d='M12 14m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0'/%3E%3Cpath d='M14 4l0 4l-6 0l0 -4'/%3E%3C/svg%3E")}
+.ti-dots-circle-horizontal{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0'/%3E%3Cpath d='M8 12l0 .01'/%3E%3Cpath d='M12 12l0 .01'/%3E%3Cpath d='M16 12l0 .01'/%3E%3C/svg%3E")}
+.ti-download{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2'/%3E%3Cpath d='M7 11l5 5l5 -5'/%3E%3Cpath d='M12 4l0 12'/%3E%3C/svg%3E")}
+.ti-droplet{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.502 19.423c2.602 2.105 6.395 2.105 8.996 0c2.602 -2.105 3.262 -5.708 1.566 -8.546l-4.89 -7.26c-.42 -.625 -1.287 -.803 -1.936 -.397a1.376 1.376 0 0 0 -.41 .397l-4.893 7.26c-1.695 2.838 -1.035 6.441 1.567 8.546z'/%3E%3C/svg%3E")}
+.ti-edit{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1'/%3E%3Cpath d='M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z'/%3E%3Cpath d='M16 5l3 3'/%3E%3C/svg%3E")}
+.ti-eraser{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 20h-10.5l-4.21 -4.3a1 1 0 0 1 0 -1.41l10 -10a1 1 0 0 1 1.41 0l5 5a1 1 0 0 1 0 1.41l-9.2 9.3'/%3E%3Cpath d='M18 13.3l-6.3 -6.3'/%3E%3C/svg%3E")}
+.ti-file-export{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3v4a1 1 0 0 0 1 1h4'/%3E%3Cpath d='M11.5 21h-4.5a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v5m-5 6h7m-3 -3l3 3l-3 3'/%3E%3C/svg%3E")}
+.ti-file-import{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3v4a1 1 0 0 0 1 1h4'/%3E%3Cpath d='M5 13v-8a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-5.5m-9.5 -2h7m-3 -3l3 3l-3 3'/%3E%3C/svg%3E")}
+.ti-heart{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572'/%3E%3C/svg%3E")}
+.ti-history{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 8l0 4l2 2'/%3E%3Cpath d='M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5'/%3E%3C/svg%3E")}
+.ti-info-circle{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0'/%3E%3Cpath d='M12 9h.01'/%3E%3Cpath d='M11 12h1v4h1'/%3E%3C/svg%3E")}
+.ti-moon{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z'/%3E%3C/svg%3E")}
+.ti-notebook{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-11a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1m3 0v18'/%3E%3Cpath d='M13 8l2 0'/%3E%3Cpath d='M13 12l2 0'/%3E%3C/svg%3E")}
+.ti-pill{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12.5l8 -8a4.94 4.94 0 0 1 7 7l-8 8a4.94 4.94 0 0 1 -7 -7'/%3E%3Cpath d='M8.5 8.5l7 7'/%3E%3C/svg%3E")}
+.ti-plane{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 10h4a2 2 0 0 1 0 4h-4l-4 7h-3l2 -7h-4l-2 2h-3l2 -4l-2 -4h3l2 2h4l-2 -7h3z'/%3E%3C/svg%3E")}
+.ti-printer{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 17h2a2 2 0 0 0 2 -2v-4a2 2 0 0 0 -2 -2h-14a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h2'/%3E%3Cpath d='M17 9v-4a2 2 0 0 0 -2 -2h-6a2 2 0 0 0 -2 2v4'/%3E%3Cpath d='M7 13m0 2a2 2 0 0 1 2 -2h6a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2z'/%3E%3C/svg%3E")}
+.ti-run{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 4m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0'/%3E%3Cpath d='M4 17l5 1l.75 -1.5'/%3E%3Cpath d='M15 21l0 -4l-4 -3l1 -6'/%3E%3Cpath d='M7 12l0 -3l5 -1l3 3l3 1'/%3E%3C/svg%3E")}
+.ti-search-off{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.039 5.062a7 7 0 0 0 9.91 9.89m1.584 -2.434a7 7 0 0 0 -9.038 -9.057'/%3E%3Cpath d='M3 3l18 18'/%3E%3C/svg%3E")}
+.ti-search{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0'/%3E%3Cpath d='M21 21l-6 -6'/%3E%3C/svg%3E")}
+.ti-settings{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z'/%3E%3Cpath d='M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0'/%3E%3C/svg%3E")}
+.ti-sparkles{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6z'/%3E%3C/svg%3E")}
+.ti-star{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z'/%3E%3C/svg%3E")}
+.ti-target{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0'/%3E%3Cpath d='M12 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0 -10 0'/%3E%3Cpath d='M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0'/%3E%3C/svg%3E")}
+.ti-test-pipe{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 8.04l-12.122 12.124a2.857 2.857 0 1 1 -4.041 -4.04l12.122 -12.124'/%3E%3Cpath d='M7 13h8'/%3E%3Cpath d='M19 15l1.5 1.6a2 2 0 1 1 -3 0l1.5 -1.6z'/%3E%3Cpath d='M15 3l6 6'/%3E%3C/svg%3E")}
+.ti-thermometer{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 5a2.828 2.828 0 0 1 0 4l-8 8h-4v-4l8 -8a2.828 2.828 0 0 1 4 0z'/%3E%3Cpath d='M16 7l-1.5 -1.5'/%3E%3Cpath d='M13 10l-1.5 -1.5'/%3E%3Cpath d='M10 13l-1.5 -1.5'/%3E%3Cpath d='M7 17l-3 3'/%3E%3C/svg%3E")}
+.ti-trash{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7l16 0'/%3E%3Cpath d='M10 11l0 6'/%3E%3Cpath d='M14 11l0 6'/%3E%3Cpath d='M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12'/%3E%3Cpath d='M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3'/%3E%3C/svg%3E")}
+.ti-x{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6l-12 12'/%3E%3Cpath d='M6 6l12 12'/%3E%3C/svg%3E")}
+
+/* ── FOCUS ── */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tab:focus-visible { outline-offset: -3px; }
 
 /* ── TABS ── */
 .tabs {
@@ -260,6 +317,7 @@ textarea { resize: vertical; min-height: 70px; }
 
 /* ── BUTTONS ── */
 .btn {
+  min-height: 44px;
   padding: 10px 18px;
   border-radius: var(--border-radius-md);
   font-size: 13px;
@@ -279,9 +337,11 @@ textarea { resize: vertical; min-height: 70px; }
 .btn:active { transform: translateY(1px); }
 .btn-primary { background: var(--accent); color: var(--accent-on); border-color: var(--accent); box-shadow: 0 2px 6px -2px rgba(224,50,127,.30); }
 .btn-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
-.btn-sm { padding: 6px 13px; font-size: 12px; }
-.btn-ghost { background: none; border: none; color: var(--accent); font-size: 12px; font-weight: 500; cursor: pointer; padding: 0; text-decoration: underline; text-underline-offset: 2px; font-family: var(--font-sans); }
-.help-link { font-size: 12px; color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; background: none; border: none; padding: 0; margin-left: 4px; font-family: var(--font-sans); }
+.btn-sm { min-height: 38px; padding: 6px 13px; font-size: 12px; }
+.btn-ghost { min-height: 32px; background: none; border: none; color: var(--accent); font-size: 12px; font-weight: 500; cursor: pointer; padding: 0; text-decoration: underline; text-underline-offset: 2px; font-family: var(--font-sans); }
+.help-link { font-size: 12px; color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; background: none; border: none; padding: 0; margin-left: 2px; min-width: 32px; min-height: 28px; font-family: var(--font-sans); }
+.label-row { display: flex; align-items: center; min-height: 28px; margin-bottom: 2px; }
+.label-row label { margin: 0; }
 .icon-btn { background: none; border: none; cursor: pointer; color: var(--color-text-secondary); padding: 6px 9px; border-radius: var(--border-radius-md); font-family: var(--font-sans); transition: background .15s; }
 .icon-btn:hover { background: var(--color-background-secondary); color: var(--color-text-primary); }
 
@@ -357,6 +417,9 @@ textarea { resize: vertical; min-height: 70px; }
 
 /* ── SKIP CYCLE ── */
 .skip-bar {
+  width: 100%;
+  text-align: left;
+  font-family: var(--font-sans);
   display: flex;
   align-items: center;
   gap: 10px;
@@ -368,18 +431,17 @@ textarea { resize: vertical; min-height: 70px; }
   cursor: pointer;
 }
 .skip-bar:hover { background: var(--color-background-primary); }
-.skip-bar p { font-size: 12px; color: var(--color-text-secondary); line-height: 1.5; flex: 1; }
+.skip-bar .skip-text { font-size: 12px; color: var(--color-text-secondary); line-height: 1.5; flex: 1; }
 .skip-bar i { font-size: 18px; color: var(--color-text-tertiary); flex-shrink: 0; }
 .skip-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 999; align-items: center; justify-content: center; padding: 16px; }
 .skip-modal.open { display: flex; }
 .skip-inner { background: var(--color-background-primary); border-radius: var(--border-radius-lg); padding: 20px; max-width: 440px; width: 100%; max-height: 90vh; overflow-y: auto; }
 .skip-inner h3 { font-size: 15px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 8px; }
 .skip-inner p { font-size: 13px; color: var(--color-text-secondary); line-height: 1.65; margin-bottom: 10px; }
-.skip-inner ul { padding-left: 16px; font-size: 13px; color: var(--color-text-secondary); line-height: 1.8; margin-bottom: 14px; }
 .skip-reasons { display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px; }
-.skip-reason { display: flex; align-items: center; gap: 9px; padding: 9px 12px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); cursor: pointer; font-size: 13px; color: var(--color-text-secondary); background: var(--color-background-primary); font-family: var(--font-sans); text-align: left; }
+.skip-reason { display: flex; align-items: center; gap: 9px; min-height: 42px; padding: 9px 12px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); cursor: pointer; font-size: 13px; color: var(--color-text-secondary); background: var(--color-background-primary); font-family: var(--font-sans); text-align: left; }
 .skip-reason:hover { background: var(--color-background-secondary); }
-.skip-reason.selected { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-dark); }
+.skip-reason.selected { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); }
 .skip-reason i { font-size: 16px; flex-shrink: 0; }
 .skip-footer { display: flex; gap: 8px; justify-content: flex-end; }
 .skipped-badge { display: inline-flex; align-items: center; gap: 5px; background: #FAEEDA; color: #854F0B; border: 0.5px solid #FAC775; border-radius: 20px; padding: 4px 10px; font-size: 12px; font-weight: 500; margin-top: 8px; }
@@ -399,6 +461,7 @@ textarea { resize: vertical; min-height: 70px; }
 .cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 3px; margin-top: 5px; }
 .cal-hdr { font-size: 10px; color: var(--color-text-secondary); text-align: center; padding: 4px 0; font-weight: 500; letter-spacing: .3px; text-transform: uppercase; }
 .cal-day {
+  border: 0; padding: 0; font-family: var(--font-sans);
   aspect-ratio: 1;
   display: flex; align-items: center; justify-content: center;
   border-radius: 8px;
@@ -422,14 +485,17 @@ textarea { resize: vertical; min-height: 70px; }
 
 /* Logged days — solid backgrounds, strong contrast text */
 .cal-day.logged-period    { background: #F4C0D1; color: #6B1B33; }
-.cal-day.logged-ovulation { background: var(--accent); color: var(--accent-on); }
+.cal-day.logged-ovulation { background: #D42873; color: #fff; }
 
 /* Predicted-only days (no logged) — light phase tint so they read clearly
    as "expected, not confirmed" without competing with logged days. */
-.cal-day.predicted-only.predicted-period    { background: rgba(244,192,209,.28); }
-.cal-day.predicted-only.predicted-fertile   { background: rgba(159,225,203,.35); }
-.cal-day.predicted-only.predicted-ovulation { background: rgba(224,50,127,.18); border: 1.5px dashed var(--accent); }
-.cal-day.predicted-only.predicted-test      { background: rgba(206,203,246,.40); }
+.cal-day.predicted-only                     { border: 1.5px dashed transparent; }
+.cal-day.predicted-only.predicted-period    { background: rgba(244,192,209,.28); border-color: var(--pred-period); }
+.cal-day.predicted-only.predicted-fertile   { background: rgba(159,225,203,.35); border-color: var(--pred-fertile); }
+.cal-day.predicted-only.predicted-ovulation { background: rgba(224,50,127,.18); border-color: var(--pred-ovulation); }
+.cal-day.predicted-only.predicted-test      { background: rgba(206,203,246,.40); border-color: var(--pred-test); }
+@media (prefers-color-scheme: dark) { body[data-theme="auto"] .cal-day.predicted-only { background: transparent; } }
+body[data-theme="dark"] .cal-day.predicted-only { background: transparent; }
 
 /* Predicted indicator dot — sits in the upper-right of any predicted day,
    visible regardless of logged state. Ring uses the day's own background
@@ -443,25 +509,25 @@ textarea { resize: vertical; min-height: 70px; }
   box-shadow: 0 0 0 1.5px var(--color-background-primary);
   pointer-events: none;
 }
-.cal-day.predicted-period.has-prediction::after    { background: #C8467A; }
-.cal-day.predicted-fertile.has-prediction::after   { background: #0F6E56; }
-.cal-day.predicted-ovulation.has-prediction::after { background: var(--accent); }
-.cal-day.predicted-test.has-prediction::after      { background: #534AB7; }
+.cal-day.predicted-period.has-prediction::after    { background: var(--pred-period); }
+.cal-day.predicted-fertile.has-prediction::after   { background: var(--pred-fertile); }
+.cal-day.predicted-ovulation.has-prediction::after { background: var(--pred-ovulation); }
+.cal-day.predicted-test.has-prediction::after      { background: var(--pred-test); }
 
 .legend { display: flex; flex-wrap: wrap; gap: 8px 12px; margin-top: 12px; padding: 10px 12px; background: var(--color-background-secondary); border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-tertiary); }
 .leg { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--color-text-secondary); }
 .leg-swatch { width: 14px; height: 14px; border-radius: 4px; flex-shrink: 0; position: relative; }
-.leg-swatch.has-dot::after { content: ''; position: absolute; top: 2px; right: 2px; width: 5px; height: 5px; border-radius: 50%; box-shadow: 0 0 0 1px var(--color-background-primary); }
-.leg-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.leg-swatch.pred { border: 1.5px dashed var(--c); }
+.leg-swatch.pred::after { content: ''; position: absolute; top: 1px; right: 1px; width: 5px; height: 5px; border-radius: 50%; background: var(--c); }
 .nav-month { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
 .nav-month span { font-size: 15px; font-weight: 600; letter-spacing: -.1px; color: var(--color-text-primary); flex: 1; text-align: center; }
 .nav-month .icon-btn {
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border-radius: 50%;
   background: var(--accent-soft);
-  color: var(--accent-dark);
+  color: var(--accent-text);
   border: 0.5px solid var(--color-border-tertiary);
   display: inline-flex;
   align-items: center;
@@ -472,9 +538,9 @@ textarea { resize: vertical; min-height: 70px; }
 .nav-month .icon-btn:hover { background: var(--accent); color: var(--accent-on); border-color: var(--accent); }
 .nav-month .icon-btn:active { transform: scale(.95); }
 .mode-btns { display: flex; gap: 5px; margin-bottom: 10px; flex-wrap: wrap; }
-.mode-btn { padding: 4px 11px; font-size: 12px; font-weight: 500; border-radius: 20px; cursor: pointer; border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); color: var(--color-text-secondary); transition: all .15s; font-family: var(--font-sans); }
+.mode-btn { min-height: 36px; padding: 6px 12px; font-size: 12px; font-weight: 500; border-radius: 20px; cursor: pointer; border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); color: var(--color-text-secondary); transition: all .15s; font-family: var(--font-sans); }
 .mode-btn.active-period   { background: #FBEAF0; color: #993556; border-color: #F4C0D1; }
-.mode-btn.active-ovulation{ background: var(--accent); color: #fff; border-color: var(--accent); }
+.mode-btn.active-ovulation{ background: #D42873; color: #fff; border-color: #D42873; }
 .mode-btn.active-erase    { background: var(--color-background-secondary); color: var(--color-text-primary); border-color: var(--color-border-primary); }
 .edit-hint { font-size: 11px; color: var(--color-text-tertiary); margin-bottom: 7px; }
 
@@ -508,13 +574,14 @@ textarea { resize: vertical; min-height: 70px; }
 .daily-log-header h3 { font-size: 14px; font-weight: 600; letter-spacing: -.1px; color: var(--color-text-primary); }
 .daily-log-section .helper { font-size: 12px; color: var(--color-text-tertiary); line-height: 1.5; margin-bottom: 14px; }
 .toggle { width: 40px; height: 23px; border-radius: 12px; background: var(--color-border-primary); border: none; cursor: pointer; position: relative; transition: background .2s; flex-shrink: 0; }
+.toggle::before { content: ''; position: absolute; inset: -11px -4px; }
 .toggle.on { background: var(--accent); }
 .toggle::after { content: ''; position: absolute; width: 17px; height: 17px; border-radius: 50%; background: #fff; top: 3px; left: 3px; transition: left .2s; box-shadow: 0 1px 2px rgba(0,0,0,.15); }
 .toggle.on::after { left: 20px; }
 .mucus-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 7px; margin-bottom: 8px; }
 .mucus-opt { padding: 8px 10px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); cursor: pointer; font-size: 12px; color: var(--color-text-secondary); background: var(--color-background-primary); text-align: left; line-height: 1.4; font-family: var(--font-sans); }
 .mucus-opt:hover { background: var(--color-background-secondary); }
-.mucus-opt.selected { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-dark); }
+.mucus-opt.selected { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); }
 .mucus-opt strong { display: block; font-size: 12px; font-weight: 500; margin-bottom: 1px; }
 .bbt-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
 .bbt-row input { flex: 1; }
@@ -542,7 +609,7 @@ textarea { resize: vertical; min-height: 70px; }
 
 /* ── ACCORDIONS ── */
 .accordion { border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); overflow: hidden; margin-bottom: 8px; background: var(--color-background-primary); }
-.acc-hdr { padding: 10px 14px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 500; color: var(--color-text-primary); background: var(--color-background-primary); }
+.acc-hdr { width: 100%; min-height: 44px; border: 0; text-align: left; font-family: var(--font-sans); padding: 10px 14px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 500; color: var(--color-text-primary); background: var(--color-background-primary); }
 .acc-hdr:hover { background: var(--color-background-secondary); }
 .acc-body { display: none; padding: 12px 14px; border-top: 0.5px solid var(--color-border-tertiary); background: var(--color-background-primary); }
 .acc-body.open { display: block; }
@@ -551,8 +618,8 @@ textarea { resize: vertical; min-height: 70px; }
 .acc-body p:last-child { margin-bottom: 0; }
 .acc-body h4 { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin: 10px 0 3px; }
 .cat-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
-.cat-tab { padding: 4px 11px; font-size: 12px; font-weight: 500; border-radius: 20px; cursor: pointer; border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); color: var(--color-text-secondary); transition: all .15s; font-family: var(--font-sans); }
-.cat-tab.active { background: var(--accent-soft); color: var(--accent-dark); border-color: var(--accent); }
+.cat-tab { min-height: 36px; padding: 6px 12px; font-size: 12px; font-weight: 500; border-radius: 20px; cursor: pointer; border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); color: var(--color-text-secondary); transition: all .15s; font-family: var(--font-sans); }
+.cat-tab.active { background: var(--accent-soft); color: var(--accent-text); border-color: var(--accent); }
 .badge { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 20px; font-weight: 500; margin-bottom: 6px; flex-shrink: 0; }
 .b-pink   { background: #FBEAF0; color: #993556; }
 .b-blue   { background: #E6F1FB; color: #185FA5; }
@@ -567,11 +634,11 @@ textarea { resize: vertical; min-height: 70px; }
 .field-help.visible { display: block; }
 .field-row { margin-bottom: 11px; }
 .reset-link { background: none; border: none; color: var(--accent); font-size: 11px; font-weight: 500; cursor: pointer; padding: 4px 0 0; text-decoration: underline; text-underline-offset: 2px; font-family: var(--font-sans); display: inline-block; }
-.reset-link:hover { color: var(--accent-dark); }
+.reset-link:hover { color: var(--accent-text); }
 
 /* ── OPK STEPS ── */
 .opk-step { display: flex; gap: 9px; margin-bottom: 8px; align-items: flex-start; }
-.opk-num { width: 21px; height: 21px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 11px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+.opk-num { width: 21px; height: 21px; border-radius: 50%; background: var(--accent); color: var(--accent-on); font-size: 11px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
 .opk-step p { font-size: 13px; color: var(--color-text-secondary); line-height: 1.6; margin: 0; }
 
 /* ── ANIMATIONS ── */
@@ -592,8 +659,8 @@ textarea { resize: vertical; min-height: 70px; }
 .time-row { display: flex; align-items: center; gap: 10px; padding: 6px 0 6px 16px; font-size: 12px; color: var(--color-text-secondary); }
 input[type=time] { width: auto; padding: 6px 10px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); font-size: 13px; color: var(--color-text-primary); background: var(--color-background-primary); font-family: var(--font-sans); }
 .action-row { display: flex; gap: 8px; flex-wrap: wrap; }
-.btn-danger { color: #B0263F; border-color: #F4C0D1; background: var(--color-background-primary); }
-.btn-danger:hover { background: #FBEAF0; color: #951142; }
+.btn-danger { color: var(--danger); border-color: var(--danger-border); background: var(--color-background-primary); }
+.btn-danger:hover { background: var(--color-background-secondary); }
 /* ── THEME PICKER ── */
 .theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-top: 8px; }
 .theme-chip {
@@ -633,17 +700,21 @@ input[type=time] { width: auto; padding: 6px 10px; border: 0.5px solid var(--col
   transition: all .15s;
 }
 .landing-chip:hover { border-color: var(--color-border-primary); color: var(--color-text-primary); }
-.landing-chip.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-dark); }
+.landing-chip.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); }
 .landing-chip i { font-size: 14px; }
 
 /* ── RESPONSIVE ── */
 @media (max-width: 600px) {
-  body { padding: 10px 8px 24px; }
+  body { padding: 10px max(8px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+  /* 16px stops iOS Safari zooming the page when a field is focused. */
+  input[type=number], input[type=date], input[type=text], input[type=time], textarea, select, .learn-search-wrap input { font-size: 16px; }
   .app-header { padding: 6px 0 14px; gap: 8px; }
   .app-header .logo { width: 44px; height: 44px; border-radius: 12px; }
   .app-header h1 { font-size: 20px; }
   .app-header p { display: none; }
-  .tab { padding: 12px 13px; font-size: 12.5px; }
+  .tab { flex: 1 1 auto; padding: 14px 8px; font-size: 12.5px; }
+  .history-table th, .history-table td { padding: 7px 5px; }
+  .cycle-bar { display: none; }
   .tab-content { padding: 14px 12px 18px; }
   .card { padding: 13px 14px; margin-bottom: 11px; border-radius: 12px; }
   .reminder-banner { padding: 14px 14px; border-radius: 12px; }
@@ -668,7 +739,6 @@ input[type=time] { width: auto; padding: 6px 10px; border: 0.5px solid var(--col
   .section-title { font-size: 13px; }
   .legend { gap: 6px 10px; padding: 8px 10px; font-size: 10.5px; }
   .nav-month span { font-size: 14px; }
-  .nav-month .icon-btn { width: 34px; height: 34px; }
   .nav-month .icon-btn i { font-size: 18px; }
   .cal-day { font-size: 11px; border-radius: 7px; }
   .cal-grid { gap: 2px; }
@@ -678,14 +748,48 @@ input[type=time] { width: auto; padding: 6px 10px; border: 0.5px solid var(--col
   .landing-grid { grid-template-columns: repeat(3, 1fr); }
   .landing-chip { font-size: 11px; padding: 8px 6px; }
   .skip-bar { padding: 10px 12px; }
-  .skip-bar p { font-size: 11.5px; }
+  .skip-bar .skip-text { font-size: 11.5px; }
 }
 @media (max-width: 380px) {
   .metric { padding: 8px 4px; }
   .metric .val { font-size: 15px; }
   .metric .lbl { font-size: 9px; }
-  .tab { padding: 11px 11px; font-size: 12px; }
+  .tab { padding: 14px 6px; font-size: 12px; }
   .landing-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ── ADDED IN 1.1: prompts, logs list, chart, summary ── */
+.banner-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.banner-actions:empty { display: none; }
+.banner-actions .btn { background: #fff; color: #2A2362; border-color: #A9A3E8; }
+.prompt-card { display: none; border: 1.5px solid var(--accent); background: var(--color-background-primary); border-radius: var(--border-radius-lg); padding: 14px 16px; margin-bottom: 14px; font-size: 13px; line-height: 1.55; color: var(--color-text-primary); }
+.prompt-card .action-row { margin-top: 10px; }
+.whats-new { display: none; align-items: center; gap: 8px; margin-bottom: 14px; padding: 6px 6px 6px 14px; border-radius: var(--border-radius-md); background: var(--color-background-secondary); font-size: 12px; color: var(--color-text-secondary); }
+.whats-new span { flex: 1; }
+.whats-new .help-link { color: var(--accent-text); }
+.log-list { list-style: none; font-size: 13px; color: var(--color-text-secondary); }
+.log-list li { display: flex; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 0.5px solid var(--color-border-tertiary); line-height: 1.5; }
+.log-list li:last-child { border-bottom: 0; }
+.log-list div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.log-list strong { color: var(--color-text-primary); font-weight: 500; }
+.field-error { display: none; font-size: 12px; color: var(--danger); margin-top: 5px; }
+.small-note { font-size: 12px; color: var(--color-text-secondary); line-height: 1.55; }
+.changelog h4 { font-size: 13px; font-weight: 600; margin: 10px 0 4px; }
+.changelog ul { padding-left: 16px; font-size: 12.5px; color: var(--color-text-secondary); line-height: 1.7; }
+#toast { position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: none; align-items: center; gap: 14px; width: max-content; max-width: calc(100% - 24px); padding: 10px 16px; border-radius: 12px; background: #2A1A22; color: #fff; font-size: 13px; line-height: 1.45; box-shadow: 0 6px 24px rgba(0,0,0,.3); z-index: 1000; }
+#toast button { min-height: 32px; background: none; border: 0; color: #FFB3D1; font: 600 13px var(--font-sans); text-decoration: underline; cursor: pointer; }
+.bbt-chart { display: block; width: 100%; max-width: 600px; margin: 8px auto 0; touch-action: pan-y; }
+.bbt-chart text { font: 9px var(--font-sans); fill: var(--color-text-secondary); }
+.bbt-tip { min-height: 20px; text-align: center; font-size: 12px; color: var(--color-text-primary); }
+#print-summary { display: none; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+@media print {
+  body.has-summary { background: #fff !important; padding: 0; }
+  body.has-summary > *:not(#print-summary) { display: none !important; }
+  body.has-summary #print-summary { display: block; color: #000; font-size: 11pt; line-height: 1.45; }
+  #print-summary h1 { font-size: 17pt; } #print-summary h2 { font-size: 12.5pt; margin: 14pt 0 4pt; }
+  #print-summary table { width: 100%; border-collapse: collapse; } #print-summary tr { break-inside: avoid; }
+  #print-summary th, #print-summary td { border: 1px solid #999; padding: 3pt 5pt; text-align: left; font-size: 10pt; }
 }
 </style>
 </head>
@@ -702,38 +806,42 @@ input[type=time] { width: auto; padding: 6px 10px; border: 0.5px solid var(--col
 
   <div class="app">
     <!-- TABS -->
-    <div class="tabs">
+    <nav class="tabs" aria-label="Sections">
       <button class="tab active" onclick="showSec('tracker',this)">Tracker</button>
       <button class="tab" onclick="showSec('cycle',this)">Cycle</button>
       <button class="tab" onclick="showSec('calendar',this)">Calendar</button>
       <button class="tab" onclick="showSec('history',this)">History</button>
       <button class="tab" onclick="showSec('learn',this)">Learn</button>
       <button class="tab" onclick="showSec('settings',this)">Settings</button>
-    </div>
+    </nav>
 
-    <div class="tab-content">
+    <main class="tab-content">
 
       <!-- ═══════════════ TRACKER ═══════════════ -->
       <div id="tracker" class="section active">
+
+        <div class="whats-new" id="whats-new"><span></span><button class="help-link" onclick="dismissWhatsNew(true)">See changes</button><button class="icon-btn" aria-label="Dismiss" onclick="dismissWhatsNew()"><i class="ti ti-x"></i></button></div>
 
         <!-- REMINDER BANNER -->
         <div id="reminder-banner" class="reminder-banner none">
           <div class="banner-top">
             <span class="banner-icon" id="b-icon">🌸</span>
             <div class="banner-text">
-              <div class="banner-title" id="b-title">Welcome to Azalea</div>
+              <div class="banner-title" id="b-title" tabindex="-1">Welcome to Azalea</div>
               <div class="banner-sub" id="b-sub">Open the <strong>Cycle</strong> tab to enter your info — your fertile window, ovulation day, and reminders will appear here.</div>
             </div>
           </div>
           <div class="banner-pills" id="b-pills"></div>
+          <div class="banner-actions" id="b-actions"></div>
         </div>
+        <div class="prompt-card new-cycle-prompt" role="status"></div>
 
         <!-- RESULTS -->
-        <div id="results" style="display:none">
+        <div id="results" style="display:none;margin-bottom:14px">
           <div class="grid3" style="margin-bottom:.875rem">
-            <div class="metric"><div class="val" id="r-ov">—</div><div class="lbl">Ovulation day</div></div>
-            <div class="metric"><div class="val" id="r-fw">—</div><div class="lbl">Fertile window opens</div></div>
-            <div class="metric"><div class="val" id="r-test">—</div><div class="lbl">Earliest test date</div></div>
+            <div class="metric"><div class="val" id="r-ov">—</div><div class="lbl" id="r-ov-lbl">Est. ovulation day</div></div>
+            <div class="metric"><div class="val" id="r-fw">—</div><div class="lbl">Est. fertile window opens</div></div>
+            <div class="metric"><div class="val" id="r-test">—</div><div class="lbl">Est. earliest test</div></div>
           </div>
           <div id="phase-timeline"></div>
           <p class="source-note" style="margin-top:7px">Fertile window = 5 days before ovulation + ovulation day (Wilcox et al., NEJM). Test date = 14 days post ovulation (ACOG, NHS).</p>
@@ -743,11 +851,16 @@ input[type=time] { width: auto; padding: 6px 10px; border: 0.5px solid var(--col
         <div class="daily-log-section">
           <div class="daily-log-header">
             <i class="ti ti-notebook"></i>
-            <h3>Today's log</h3>
+            <h3>Daily log</h3>
           </div>
-          <p class="helper">Optional observations for today. These improve predictions over time and can help you spot ovulation without an OPK.</p>
+          <p class="helper">Optional. Egg-white mucus, a positive OPK or a temperature rise can help you spot ovulation. These notes don't change the app's estimates.</p>
 
           <div style="margin-bottom:14px">
+            <label for="log-date">Day</label>
+            <input type="date" id="log-date" onchange="changeLogDate(this.value)">
+          </div>
+
+          <div style="margin-bottom:14px" role="group" aria-label="Cervical mucus">
             <label>Cervical mucus</label>
             <div class="mucus-grid">
               <button class="mucus-opt" data-mucus="dry"      onclick="selMucus(this,'dry')"><strong>Dry / None</strong>Usually after period ends — low fertility</button>
@@ -757,16 +870,26 @@ input[type=time] { width: auto; padding: 6px 10px; border: 0.5px solid var(--col
             </div>
           </div>
 
-          <div style="margin-bottom:14px">
-            <label for="bbt-input">BBT (basal body temperature)</label>
-            <div class="bbt-row">
-              <input type="number" id="bbt-input" step="0.1" min="95" max="101" placeholder="e.g. 97.5">
-              <span style="font-size:12px;color:var(--color-text-secondary);white-space:nowrap">°F — on waking</span>
+          <div style="margin-bottom:14px" role="group" aria-label="OPK result">
+            <label>OPK (ovulation test) result</label>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="mode-btn" data-opk="negative" onclick="selOpk(this,'negative')">Negative</button>
+              <button class="mode-btn" data-opk="positive" onclick="selOpk(this,'positive')">Positive</button>
             </div>
-            <p style="font-size:11px;color:var(--color-text-tertiary);margin-top:5px;line-height:1.5">A rise of 0.4–0.9°F typically confirms ovulation. Track 2–3 cycles to spot your pattern.</p>
+            <p id="opk-note" class="small-note" style="display:none;margin-top:6px">A positive means your hormone surge was detected. Ovulation often follows within about 2 days, so today and tomorrow are good days to try. It doesn't confirm that ovulation happened. (ASRM, FDA)</p>
           </div>
 
           <div style="margin-bottom:14px">
+            <label for="bbt-input">BBT (basal body temperature)</label>
+            <div class="bbt-row">
+              <input type="number" id="bbt-input" step="0.01" inputmode="decimal" min="95" max="101" placeholder="e.g. 97.5">
+              <span style="font-size:12px;color:var(--color-text-secondary);white-space:nowrap">°F — on waking</span>
+            </div>
+            <p style="font-size:11px;color:var(--color-text-tertiary);margin-top:5px;line-height:1.5">A small rise (often 0.4–1°F) that lasts at least 3 days suggests ovulation has probably already happened. Track 2–3 cycles to spot your pattern. (Cleveland Clinic)</p>
+            <p class="field-error" id="bbt-error" role="alert">Enter a temperature between 95 and 101 °F. Nothing was saved yet.</p>
+          </div>
+
+          <div style="margin-bottom:14px" role="group" aria-label="Energy and mood">
             <label>Energy &amp; mood</label>
             <div style="display:flex;gap:6px;flex-wrap:wrap">
               <button class="mode-btn" data-energy="high"      onclick="selEnergy(this,'high')">High energy</button>
@@ -783,8 +906,8 @@ input[type=time] { width: auto; padding: 6px 10px; border: 0.5px solid var(--col
           </div>
 
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-            <button class="btn btn-primary btn-sm" onclick="saveDailyLog()"><i class="ti ti-device-floppy"></i> Save today's log</button>
-            <p id="log-saved" style="display:none;font-size:12px;color:#0F6E56;margin:0"><i class="ti ti-check"></i> Saved for today</p>
+            <button class="btn btn-primary btn-sm" onclick="saveDailyLog()"><i class="ti ti-device-floppy"></i> Save log</button>
+            <p role="status" style="margin:0"><span id="log-saved" style="display:none;font-size:12px;color:var(--ok)"><i class="ti ti-check"></i> <span id="log-saved-text"></span></span></p>
           </div>
         </div>
 
@@ -806,14 +929,15 @@ input[type=time] { width: auto; padding: 6px 10px; border: 0.5px solid var(--col
             <div class="metric"><div class="val" id="s-luteal">14</div><div class="lbl">Luteal phase</div><div class="sub" id="s-luteal-src">default</div></div>
           </div>
 
+          <p id="first-run-hint" class="small-note" style="display:none;margin-bottom:10px">Enter the first day of your last period, then tap <strong>Calculate</strong> to see your fertile window. The other numbers are typical values you can leave as they are.</p>
           <div class="grid2" style="margin-bottom:10px">
             <div class="field-row">
-              <label>First day of last period <button class="help-link" onclick="toggleHelp('h-lp')">?</button></label>
+              <div class="label-row"><label for="lastPeriod">First day of last period</label><button class="help-link" aria-label="What is the first day of a period?" onclick="toggleHelp('h-lp')">?</button></div>
               <input type="date" id="lastPeriod" onchange="onInputChange('lastPeriod')">
               <div id="h-lp" class="field-help">Day 1 = first day of actual bleeding, not spotting.</div>
             </div>
             <div class="field-row">
-              <label>Cycle length (days) <button class="help-link" onclick="toggleHelp('h-cl')">?</button></label>
+              <div class="label-row"><label for="cycleLen">Cycle length (days)</label><button class="help-link" aria-label="What is cycle length?" onclick="toggleHelp('h-cl')">?</button></div>
               <input type="number" id="cycleLen" value="28" min="21" max="40" onchange="onInputChange('cycleLen')">
               <button class="reset-link" id="reset-cycleLen" style="display:none" onclick="resetOverride('cycleLen')">↺ Use logged average</button>
               <div id="h-cl" class="field-help">Days from Day 1 of one period to the day before the next. Updates automatically when you log periods on the calendar.</div>
@@ -822,13 +946,13 @@ input[type=time] { width: auto; padding: 6px 10px; border: 0.5px solid var(--col
 
           <div class="grid2" style="margin-bottom:14px">
             <div class="field-row">
-              <label>Period length (days)</label>
+              <div class="label-row"><label for="periodLen">Period length (days)</label></div>
               <input type="number" id="periodLen" value="5" min="2" max="10" onchange="onInputChange('periodLen')">
               <button class="reset-link" id="reset-periodLen" style="display:none" onclick="resetOverride('periodLen')">↺ Use logged average</button>
             </div>
             <div class="field-row">
-              <label>Luteal phase (days) <button class="help-link" onclick="toggleHelp('h-ll')">?</button></label>
-              <input type="number" id="lutealLen" value="14" min="10" max="20" onchange="onInputChange('lutealLen')">
+              <div class="label-row"><label for="lutealLen">Luteal phase (days)</label><button class="help-link" aria-label="What is the luteal phase?" onclick="toggleHelp('h-ll')">?</button></div>
+              <input type="number" id="lutealLen" value="14" min="8" max="20" onchange="onInputChange('lutealLen')">
               <button class="reset-link" id="reset-lutealLen" style="display:none" onclick="resetOverride('lutealLen')">↺ Use logged average</button>
               <div id="h-ll" class="field-help">Time between ovulation and your next period. Usually 12–14 days. Updates when you log ovulation on the calendar.</div>
             </div>
@@ -837,11 +961,11 @@ input[type=time] { width: auto; padding: 6px 10px; border: 0.5px solid var(--col
           <button class="btn btn-primary" style="width:100%;margin-bottom:8px" onclick="calculate()">Calculate my fertile window</button>
 
           <!-- SKIP CYCLE -->
-          <div class="skip-bar" onclick="openSkipModal()">
+          <button type="button" class="skip-bar" onclick="openSkipModal()">
             <i class="ti ti-alert-circle"></i>
-            <p><strong>This cycle doesn't look right?</strong> Mark it as atypical so it doesn't skew your averages. Tap to learn why this happens and exclude it.</p>
+            <span class="skip-text"><strong>This cycle doesn't look right?</strong> Mark it as atypical so it doesn't skew your averages. Past cycles can be marked in History.</span>
             <i class="ti ti-chevron-right"></i>
-          </div>
+          </button>
           <div id="skipped-indicator" style="display:none">
             <div class="skipped-badge"><i class="ti ti-alert-circle" style="font-size:13px"></i> Current cycle marked as atypical — excluded from averages</div>
             <button class="btn-ghost" style="margin-top:5px;font-size:11px" onclick="clearSkip()">Undo — include this cycle</button>
@@ -853,12 +977,14 @@ input[type=time] { width: auto; padding: 6px 10px; border: 0.5px solid var(--col
 
       <!-- ═══════════════ CALENDAR ═══════════════ -->
       <div id="calendar" class="section">
+        <div class="prompt-card new-cycle-prompt" role="status"></div>
         <div class="card">
           <div class="nav-month">
-            <button class="icon-btn" onclick="prevMonth()"><i class="ti ti-chevron-left"></i></button>
-            <span id="cal-title">—</span>
-            <button class="icon-btn" onclick="nextMonth()"><i class="ti ti-chevron-right"></i></button>
+            <button class="icon-btn" aria-label="Previous month" onclick="prevMonth()"><i class="ti ti-chevron-left"></i></button>
+            <span id="cal-title" aria-live="polite">—</span>
+            <button class="icon-btn" aria-label="Next month" onclick="nextMonth()"><i class="ti ti-chevron-right"></i></button>
           </div>
+          <p class="small-note" id="cal-today" style="margin-bottom:12px;text-align:center"></p>
           <p style="font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:5px">Edit mode — tap a day to mark it:</p>
           <div class="mode-btns">
             <button class="mode-btn active-period" id="mb-period" onclick="setMode('period')"><i class="ti ti-droplet"></i> Period day</button>
@@ -870,13 +996,13 @@ input[type=time] { width: auto; padding: 6px 10px; border: 0.5px solid var(--col
           <div class="cal-grid" id="cal-body"></div>
           <div class="legend">
             <div class="leg"><div class="leg-swatch" style="background:#F4C0D1"></div>Period (logged)</div>
-            <div class="leg"><div class="leg-swatch" style="background:var(--accent)"></div>Ovulation (logged)</div>
-            <div class="leg"><div class="leg-swatch has-dot" style="background:rgba(244,192,209,.28)"><span style="position:absolute;top:2px;right:2px;width:5px;height:5px;border-radius:50%;background:#C8467A"></span></div>Period (predicted)</div>
-            <div class="leg"><div class="leg-swatch has-dot" style="background:rgba(159,225,203,.35)"><span style="position:absolute;top:2px;right:2px;width:5px;height:5px;border-radius:50%;background:#0F6E56"></span></div>Fertile window</div>
-            <div class="leg"><div class="leg-swatch has-dot" style="background:rgba(224,50,127,.18);border:1px dashed var(--accent)"><span style="position:absolute;top:2px;right:2px;width:5px;height:5px;border-radius:50%;background:var(--accent)"></span></div>Ovulation (predicted)</div>
-            <div class="leg"><div class="leg-swatch has-dot" style="background:rgba(206,203,246,.4)"><span style="position:absolute;top:2px;right:2px;width:5px;height:5px;border-radius:50%;background:#534AB7"></span></div>Test window</div>
+            <div class="leg"><div class="leg-swatch" style="background:#D42873"></div>Ovulation (logged)</div>
+            <div class="leg"><div class="leg-swatch pred" style="--c:var(--pred-period)"></div>Period (predicted)</div>
+            <div class="leg"><div class="leg-swatch pred" style="--c:var(--pred-fertile)"></div>Fertile window (predicted)</div>
+            <div class="leg"><div class="leg-swatch pred" style="--c:var(--pred-ovulation)"></div>Ovulation (predicted)</div>
+            <div class="leg"><div class="leg-swatch pred" style="--c:var(--pred-test)"></div>Earliest test (predicted)</div>
           </div>
-          <p class="source-note" style="margin-top:7px">Logged days (solid) override predictions (faded). Stats update automatically as you log.</p>
+          <p class="source-note" style="margin-top:7px">Solid = you logged it. Dashed = the app's estimate. Stats update automatically as you log.</p>
         </div>
       </div>
 
@@ -884,11 +1010,11 @@ input[type=time] { width: auto; padding: 6px 10px; border: 0.5px solid var(--col
       <div id="history" class="section">
         <div class="card">
           <p class="section-title">Cycle history &amp; patterns</p>
-          <p style="font-size:12px;color:var(--color-text-secondary);margin-bottom:12px">Built from period start dates you mark on the Calendar. A minimum of 2 cycles is needed to show pattern data. Cycles marked as atypical are shown but excluded from your averages.</p>
+          <p style="font-size:12px;color:var(--color-text-secondary);margin-bottom:12px">Built from the period days you mark on the Calendar. Mark each day of your period; one or two missed days in the middle are fine. A minimum of 2 cycles is needed to show pattern data. Cycles marked as atypical are shown but excluded from your averages.</p>
           <div id="history-content">
             <div class="history-empty">
               <i class="ti ti-calendar-off" style="font-size:28px;display:block;margin-bottom:8px;opacity:.4"></i>
-              No cycle history yet.<br><span style="font-size:12px">Mark period start days on the Calendar tab to begin building your history.</span>
+              No cycle history yet.<br><span style="font-size:12px">Mark each day of your period on the Calendar tab to begin building your history.</span>
             </div>
           </div>
         </div>
@@ -897,13 +1023,27 @@ input[type=time] { width: auto; padding: 6px 10px; border: 0.5px solid var(--col
           <div id="insights-content"></div>
           <p class="source-note" style="margin-top:8px">Insight thresholds based on ACOG and WHO reference ranges for normal cycle variation.</p>
         </div>
+        <div class="card" id="bbt-card" style="display:none">
+          <p class="section-title">Temperature chart (BBT)</p>
+          <label for="bbt-cycle">Cycle</label>
+          <select id="bbt-cycle" onchange="renderBbtChart()"></select>
+          <div id="bbt-chart"></div>
+          <p class="bbt-tip" id="bbt-tip" role="status"></p>
+          <p class="small-note" id="bbt-note"></p>
+          <p class="source-note">"Three over six" method: three days in a row above the previous six. One reading must be at least 0.4°F higher (Cleveland Clinic range: 0.4–1°F). Illness, alcohol or poor sleep can raise readings. This never changes your predictions.</p>
+        </div>
+        <div class="card" id="logs-card" style="display:none">
+          <p class="section-title">Past daily logs</p>
+          <ul class="log-list" id="log-list"></ul>
+          <button class="btn-ghost" id="logs-more" onclick="logsShown += 30; renderLogs()">Show more</button>
+        </div>
       </div>
 
       <!-- ═══════════════ LEARN (merged Guide + Best Practices) ═══════════════ -->
       <div id="learn" class="section">
         <div class="learn-search-wrap">
           <i class="ti ti-search"></i>
-          <input type="text" id="learn-search" placeholder="Search topics…" oninput="filterLearn()" autocomplete="off">
+          <input type="text" id="learn-search" placeholder="Search topics…" aria-label="Search topics" oninput="filterLearn()" autocomplete="off">
         </div>
         <div class="cat-tabs" id="learn-tabs">
           <button class="cat-tab active" data-bucket="all" onclick="setBucket('all',this)">All</button>
@@ -913,7 +1053,7 @@ input[type=time] { width: auto; padding: 6px 10px; border: 0.5px solid var(--col
           <button class="cat-tab" data-bucket="male" onclick="setBucket('male',this)">Male fertility</button>
           <button class="cat-tab" data-bucket="pregnancy" onclick="setBucket('pregnancy',this)">Early pregnancy</button>
         </div>
-        <p class="learn-count" id="learn-count"></p>
+        <p class="learn-count" id="learn-count" role="status"></p>
         <div id="learn-content"></div>
         <p id="learn-empty" class="history-empty" style="display:none">
           <i class="ti ti-search-off" style="font-size:28px;display:block;margin-bottom:8px;opacity:.4"></i>
@@ -984,14 +1124,14 @@ input[type=time] { width: auto; padding: 6px 10px; border: 0.5px solid var(--col
         <!-- NOTIFICATIONS -->
         <div class="card">
           <p class="section-title">Notifications</p>
-          <p style="font-size:12px;color:var(--color-text-secondary);line-height:1.55;margin-bottom:10px">Reminders use your most recent calculation on the Tracker tab. Re-calculate to refresh schedules.</p>
+          <p style="font-size:12px;color:var(--color-text-secondary);line-height:1.55;margin-bottom:10px">Reminders cover this cycle and the next, using your current estimates. Opening the app keeps them up to date.</p>
 
           <div class="notif-row notif-row-main">
             <div style="flex:1;min-width:0">
               <p class="notif-title">Enable notifications</p>
               <p class="notif-sub">Master switch — turn off to silence everything</p>
             </div>
-            <button class="toggle" id="tog-notif-main" onclick="toggleMainNotif()"></button>
+            <button class="toggle" id="tog-notif-main" role="switch" aria-checked="false" aria-label="Enable notifications" onclick="toggleMainNotif()"></button>
           </div>
 
           <p id="notif-status" class="notif-status info" style="display:none"></p>
@@ -1004,28 +1144,28 @@ input[type=time] { width: auto; padding: 6px 10px; border: 0.5px solid var(--col
                 <p class="notif-title">Fertile window opens</p>
                 <p class="notif-sub">Morning of the first fertile day</p>
               </div>
-              <button class="toggle" id="tog-fertileStart" onclick="toggleNotifPref('fertileStart', this)"></button>
+              <button class="toggle" id="tog-fertileStart" role="switch" aria-checked="false" aria-label="Fertile window opens" onclick="toggleNotifPref('fertileStart', this)"></button>
             </div>
             <div class="notif-row">
               <div style="flex:1;min-width:0">
                 <p class="notif-title">Ovulation day</p>
                 <p class="notif-sub">Morning of estimated ovulation</p>
               </div>
-              <button class="toggle" id="tog-ovulation" onclick="toggleNotifPref('ovulation', this)"></button>
+              <button class="toggle" id="tog-ovulation" role="switch" aria-checked="false" aria-label="Ovulation day" onclick="toggleNotifPref('ovulation', this)"></button>
             </div>
             <div class="notif-row">
               <div style="flex:1;min-width:0">
                 <p class="notif-title">Pregnancy test eligible</p>
                 <p class="notif-sub">14 days after ovulation</p>
               </div>
-              <button class="toggle" id="tog-testDate" onclick="toggleNotifPref('testDate', this)"></button>
+              <button class="toggle" id="tog-testDate" role="switch" aria-checked="false" aria-label="Pregnancy test" onclick="toggleNotifPref('testDate', this)"></button>
             </div>
             <div class="notif-row">
               <div style="flex:1;min-width:0">
                 <p class="notif-title">Period expected tomorrow</p>
                 <p class="notif-sub">Day before predicted next period</p>
               </div>
-              <button class="toggle" id="tog-periodSoon" onclick="toggleNotifPref('periodSoon', this)"></button>
+              <button class="toggle" id="tog-periodSoon" role="switch" aria-checked="false" aria-label="Period expected tomorrow" onclick="toggleNotifPref('periodSoon', this)"></button>
             </div>
 
             <p class="notif-section-label">Daily reminders</p>
@@ -1035,7 +1175,7 @@ input[type=time] { width: auto; padding: 6px 10px; border: 0.5px solid var(--col
                 <p class="notif-title">Daily log reminder</p>
                 <p class="notif-sub">Log mucus, mood, and notes</p>
               </div>
-              <button class="toggle" id="tog-dailyLog" onclick="toggleNotifPref('dailyLog', this)"></button>
+              <button class="toggle" id="tog-dailyLog" role="switch" aria-checked="false" aria-label="Daily log reminder" onclick="toggleNotifPref('dailyLog', this)"></button>
             </div>
             <div class="time-row" id="row-dailyLogTime">
               <label for="dailyLogTime">Reminder time</label>
@@ -1047,57 +1187,58 @@ input[type=time] { width: auto; padding: 6px 10px; border: 0.5px solid var(--col
                 <p class="notif-title">BBT measurement</p>
                 <p class="notif-sub">Take temperature before getting out of bed</p>
               </div>
-              <button class="toggle" id="tog-bbt" onclick="toggleNotifPref('bbt', this)"></button>
+              <button class="toggle" id="tog-bbt" role="switch" aria-checked="false" aria-label="BBT measurement reminder" onclick="toggleNotifPref('bbt', this)"></button>
             </div>
             <div class="time-row" id="row-bbtTime">
               <label for="bbtTime">Reminder time</label>
               <input type="time" id="bbtTime" value="07:00" onchange="setNotifTime('bbtTime', this.value)">
             </div>
           </div>
-          <p class="source-note" style="margin-top:10px">Notifications are scheduled by the app and stay on this device. Nothing is sent to a server.</p>
+          <p class="source-note" style="margin-top:10px">Privacy: when notifications are on, your reminder times and text are stored on Azalea's reminder server (Cloudflare) so they can arrive while the app is closed. They include estimated cycle dates. Your logged days, temperatures and notes are never sent. Turning notifications off deletes the server copy.</p>
         </div>
 
         <!-- BACKUP & RESTORE -->
         <div class="card">
           <p class="section-title">Backup &amp; restore (CSV)</p>
-          <p style="font-size:13px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:12px">Your cycle data is stored only on this device. Export a CSV to back up, move to another device, or share with your doctor. Importing merges into your existing data — same-date entries are overwritten.</p>
+          <p style="font-size:13px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:12px">Your logs are stored only on this device. (If notifications are on, reminder times are also kept on the reminder server.) Export a CSV to back up, move to another device, or share with your doctor. Importing merges into your existing data — same-date entries are overwritten.</p>
           <div class="action-row">
             <button class="btn btn-primary" onclick="exportCSV()"><i class="ti ti-file-export"></i> Export CSV</button>
             <button class="btn" onclick="document.getElementById('csv-import-input').click()"><i class="ti ti-file-import"></i> Import CSV</button>
+            <button class="btn" onclick="printSummary()"><i class="ti ti-printer"></i> Print summary for my doctor</button>
             <input type="file" id="csv-import-input" accept=".csv,text/csv,text/plain" style="display:none" onchange="onImportFile(event)">
           </div>
+          <p class="small-note" style="margin-top:10px">The printed summary lists your cycles, averages, ovulation tests and temperatures. Your written notes are not included.</p>
         </div>
 
         <!-- RESET -->
         <div class="card">
           <p class="section-title">Reset</p>
-          <p style="font-size:13px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:10px">Erase all cycle data, daily logs, inputs, and notification preferences from this device. Export to CSV first if you might want it back.</p>
+          <p style="font-size:13px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:10px">Erase all cycle data, daily logs, inputs, and notification preferences from this device, and stop any reminders stored on the server. Export to CSV first if you might want it back.</p>
           <button class="btn btn-danger" onclick="clearAllData()"><i class="ti ti-trash"></i> Clear all data</button>
+        </div>
+
+        <div class="card changelog" id="changelog-card">
+          <p class="section-title" id="changelog-title" tabindex="-1">What's new</p>
+          <div id="changelog"></div>
         </div>
 
       </div><!-- /settings -->
 
-    </div><!-- /tab-content -->
+    </main><!-- /tab-content -->
   </div><!-- /app -->
 
   <p style="text-align:center;font-size:11px;color:var(--color-text-tertiary);margin-top:12px;padding-bottom:16px">This app provides estimates based on average cycle patterns and is not a medical device. Always consult a healthcare provider for fertility concerns.</p>
 </div><!-- /app-wrapper -->
 
 <!-- ═══════════════ SKIP MODAL ═══════════════ -->
-<div class="skip-modal" id="skip-modal">
+<div id="toast" role="status"><span id="toast-text"></span><button id="toast-undo" onclick="toastUndo()">Undo</button></div>
+<div id="print-summary"></div>
+<div class="skip-modal" id="skip-modal" role="dialog" aria-modal="true" aria-labelledby="skip-title" onclick="if(event.target===this)closeSkipModal()">
   <div class="skip-inner">
-    <h3>Mark this cycle as atypical</h3>
+    <h3 id="skip-title" tabindex="-1">Mark this cycle as atypical</h3>
+    <p id="skip-which"></p>
     <p>Sometimes a cycle behaves unusually for reasons unrelated to your normal fertility pattern. Marking it atypical excludes it from your cycle length averages so it doesn't throw off your predictions.</p>
-    <p><strong>Common reasons a cycle may be atypical:</strong></p>
-    <ul>
-      <li>Illness, fever, or infection during the cycle</li>
-      <li>Significant stress or emotional trauma</li>
-      <li>Travel across time zones or major schedule disruption</li>
-      <li>Starting, stopping, or changing hormonal medication</li>
-      <li>Extreme changes in exercise or diet (e.g. rapid weight loss)</li>
-      <li>Postpartum cycles or cycles after a pregnancy loss</li>
-      <li>Very early or very late period with no clear cause</li>
-    </ul>
+    <p><strong>What do you think affected it?</strong></p>
     <p style="font-size:12px;color:var(--color-text-tertiary)">If unusual cycles happen frequently without a known reason, it may be worth mentioning to a doctor.</p>
     <div class="skip-reasons" id="skip-reasons">
       <button class="skip-reason" onclick="selReason(this,'illness')"><i class="ti ti-thermometer"></i> Illness / fever</button>
@@ -1105,7 +1246,8 @@ input[type=time] { width: auto; padding: 6px 10px; border: 0.5px solid var(--col
       <button class="skip-reason" onclick="selReason(this,'travel')"><i class="ti ti-plane"></i> Travel / schedule disruption</button>
       <button class="skip-reason" onclick="selReason(this,'medication')"><i class="ti ti-pill"></i> Medication change</button>
       <button class="skip-reason" onclick="selReason(this,'exercise')"><i class="ti ti-run"></i> Major diet or exercise change</button>
-      <button class="skip-reason" onclick="selReason(this,'postpartum')"><i class="ti ti-heart"></i> Postpartum / pregnancy loss</button>
+      <button class="skip-reason" onclick="selReason(this,'postpartum')"><i class="ti ti-heart"></i> After having a baby</button>
+      <button class="skip-reason" onclick="selReason(this,'loss')"><i class="ti ti-heart"></i> After a pregnancy loss</button>
       <button class="skip-reason" onclick="selReason(this,'other')"><i class="ti ti-dots-circle-horizontal"></i> Other / prefer not to say</button>
     </div>
     <div class="skip-footer">
@@ -1119,6 +1261,7 @@ input[type=time] { width: auto; padding: 6px 10px; border: 0.5px solid var(--col
 // ══════════════════════════════════════════════
 //  STATE
 // ══════════════════════════════════════════════
+const APP_VERSION = '1.1.0';
 const DAY = 86400000;
 const DN  = ['Su','Mo','Tu','We','Th','Fr','Sa'];
 let calYear, calMonth, editMode = 'period';
@@ -1131,11 +1274,25 @@ function getToday() { return new Date(); }
 
 let loggedDays    = {};  // 'YYYY-MM-DD': 'period' | 'ovulation'
 let skippedCycles = {};  // 'YYYY-MM-DD' (cycle start): reason string
-let dailyLogs     = {};  // 'YYYY-MM-DD': {mucus, bbt, energy, notes}
+let dailyLogs     = {};  // 'YYYY-MM-DD': {mucus, opk, bbt, energy, notes}
 let currentSkipReason = null;
 let hasCalculated = false;
 
+let skipTarget = null;       // period start the skip modal will act on
+
 const STORAGE_KEY = 'azalea-fertility-v1';
+const CORRUPT_KEY = STORAGE_KEY + '-unreadable';  // copy of data we couldn't parse
+const PUSH_SYNC_KEY = 'azalea-push-sync';         // what the server last accepted
+
+const TABS = ['tracker','cycle','calendar','history','learn','settings'];
+const SKIP_REASONS = {
+  illness: 'Illness / fever', stress: 'Stress or trauma', travel: 'Travel / schedule disruption',
+  medication: 'Medication change', exercise: 'Diet or exercise change', postpartum: 'Postpartum',
+  loss: 'Pregnancy loss', other: 'Other'
+};
+const MUCUS_LABELS  = { dry: 'Dry', sticky: 'Sticky', creamy: 'Creamy', eggwhite: 'Egg-white' };
+const ENERGY_LABELS = { high: 'High energy', medium: 'Normal energy', low: 'Low energy', 'mood-up': 'Good mood', 'mood-down': 'Low mood' };
+const LIMITS = { cycleLen: [21, 40, 28], periodLen: [2, 10, 5], lutealLen: [8, 20, 14] };
 
 let notifPrefs = {
   enabled:       false,
@@ -1155,8 +1312,16 @@ let appPrefs = {
   // Per-input override flags. When true, the user has manually edited
   // the field and we should NOT replace their value with the logged
   // average. Cleared by clicking the "↺ Use logged avg" link.
-  overrides:   { cycleLen: false, periodLen: false, lutealLen: false }
+  overrides:   { cycleLen: false, periodLen: false, lutealLen: false },
+  dismissedCycleStart: null,  // logged period the user said is not a new cycle
+  lastSeenVersion: null
 };
+const DEFAULT_NOTIF_PREFS = JSON.stringify(notifPrefs);
+const DEFAULT_APP_PREFS   = JSON.stringify(appPrefs);
+let hadSavedState = false;
+
+function isObj(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'); }
 
 function loadState() {
   let raw;
@@ -1164,41 +1329,47 @@ function loadState() {
   catch (e) { console.warn('localStorage unavailable', e); return; }
   if (!raw) return;
   let p;
-  try { p = JSON.parse(raw); } catch (e) { console.warn('corrupt state', e); return; }
-  if (p.loggedDays)    Object.assign(loggedDays, p.loggedDays);
-  if (p.skippedCycles) Object.assign(skippedCycles, p.skippedCycles);
-  if (p.dailyLogs) {
-    Object.assign(dailyLogs, p.dailyLogs);
-    // One-time migration: any BBT stored in Celsius (< 50) → Fahrenheit.
-    Object.keys(dailyLogs).forEach(k => {
-      const e = dailyLogs[k];
-      if (e && e.bbt) {
-        const v = parseFloat(e.bbt);
-        if (Number.isFinite(v) && v < 50) e.bbt = (v * 9/5 + 32).toFixed(1);
-      }
+  try { p = JSON.parse(raw); } catch (e) { p = null; }
+  if (!isObj(p)) {
+    // Keep a copy before the next save overwrites it.
+    console.warn('saved data could not be read');
+    try { localStorage.setItem(CORRUPT_KEY, raw); } catch (e) {}
+    return;
+  }
+  hadSavedState = true;
+  if (isObj(p.loggedDays)) Object.keys(p.loggedDays).forEach(k => {
+    if (parseKey(k) && (p.loggedDays[k] === 'period' || p.loggedDays[k] === 'ovulation')) loggedDays[k] = p.loggedDays[k];
+  });
+  if (isObj(p.skippedCycles)) Object.keys(p.skippedCycles).forEach(k => {
+    if (parseKey(k)) skippedCycles[k] = SKIP_REASONS[p.skippedCycles[k]] ? p.skippedCycles[k] : 'other';
+  });
+  if (isObj(p.dailyLogs)) {
+    Object.keys(p.dailyLogs).forEach(k => {
+      const e = p.dailyLogs[k];
+      if (!parseKey(k) || !isObj(e)) return;
+      // One-time migration: any BBT stored in Celsius (< 50) → Fahrenheit.
+      const v = parseFloat(e.bbt);
+      if (Number.isFinite(v) && v < 50) e.bbt = (v * 9/5 + 32).toFixed(1);
+      dailyLogs[k] = e;
     });
   }
-  if (p.notifPrefs)    Object.assign(notifPrefs, p.notifPrefs);
-  if (p.appPrefs) {
+  if (isObj(p.notifPrefs)) Object.assign(notifPrefs, p.notifPrefs);
+  if (isObj(p.appPrefs)) {
     Object.assign(appPrefs, p.appPrefs);
     // Re-merge overrides explicitly so a partial saved state doesn't
     // drop the default keys.
     appPrefs.overrides = Object.assign({ cycleLen: false, periodLen: false, lutealLen: false }, p.appPrefs.overrides || {});
+    if (!TABS.includes(appPrefs.landingTab)) appPrefs.landingTab = 'tracker';
   }
   if (p.hasCalculated) hasCalculated = true;
-  if (p.inputs) {
+  if (isObj(p.inputs)) {
     // Validate / clamp on load so a tampered or older corrupted state
     // can't poison the cycle math downstream.
-    if (typeof p.inputs.lastPeriod === 'string' && parseInputDate(p.inputs.lastPeriod)) {
-      document.getElementById('lastPeriod').value = p.inputs.lastPeriod;
-    }
-    const setNum = (id, lo, hi) => {
-      const n = parseInt(p.inputs[id], 10);
+    document.getElementById('lastPeriod').value = parseInputDate(p.inputs.lastPeriod) ? p.inputs.lastPeriod : '';
+    Object.keys(LIMITS).forEach(id => {
+      const n = parseInt(p.inputs[id], 10), [lo, hi] = LIMITS[id];
       if (Number.isFinite(n)) document.getElementById(id).value = Math.max(lo, Math.min(hi, n));
-    };
-    setNum('cycleLen',  21, 40);
-    setNum('periodLen',  2, 10);
-    setNum('lutealLen',  8, 20);
+    });
   }
   // Drop notification time values that don't match HH:MM so a hostile
   // import or older bug can't slip through.
@@ -1206,6 +1377,7 @@ function loadState() {
   if (!/^([01]?\d|2[0-3]):[0-5]\d$/.test(notifPrefs.bbtTime))      notifPrefs.bbtTime      = '07:00';
 }
 
+// Returns false if the browser refused to store the data (full or blocked).
 function saveState() {
   try {
     const inputs = {
@@ -1218,22 +1390,21 @@ function saveState() {
       loggedDays, skippedCycles, dailyLogs, notifPrefs, appPrefs, inputs, hasCalculated,
       savedAt: new Date().toISOString()
     }));
-  } catch (e) { console.warn('saveState failed', e); }
+    return true;
+  } catch (e) {
+    console.warn('saveState failed', e);
+    toast('Your last change could not be saved on this device. Storage may be full or blocked.');
+    return false;
+  }
 }
 
 async function clearAllData() {
-  if (!confirm('This will permanently erase all logged cycles, daily logs, inputs, and notification preferences on this device. Any CSV files you exported are NOT affected.\n\nContinue?')) return;
-  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-  try { localStorage.removeItem('azalea-notif-shown'); } catch (e) {}
-  // Delete cache storage directly from the page so we don't race the
-  // service worker against the reload that follows.
-  try {
-    if (typeof caches !== 'undefined') {
-      const keys = await caches.keys();
-      await Promise.all(keys.map(k => caches.delete(k)));
-    }
-  } catch (e) { console.warn('cache clear failed', e); }
-  try { await cancelAllNotifications(); } catch (e) {}
+  if (!confirm('This will permanently erase all logged cycles, daily logs, inputs, and notification preferences on this device, and stop reminders stored on the server. Any CSV files you exported are NOT affected.\n\nContinue?')) return;
+  // Remove the server copy first: it holds reminder times that reveal cycle dates.
+  notifPrefs.enabled = false;
+  clearTimeout(scheduleTimer);
+  try { await _scheduleInFlight; await cancelAllNotifications(); await unsubscribeFromServer(); } catch (e) {}
+  [STORAGE_KEY, CORRUPT_KEY, PUSH_SYNC_KEY, 'azalea-notif-shown'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
   location.reload();
 }
 
@@ -1253,12 +1424,14 @@ function parseInputDate(s) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s.trim());
   if (!m) return null;
   const d = new Date(+m[1], +m[2] - 1, +m[3]);
-  return isNaN(d.getTime()) ? null : d;
+  return dKey(d) === m[0] ? d : null;  // rejects impossible dates such as Feb 30
 }
 function parseKey(k) {
   return parseInputDate(k);
 }
-function addDays(d, n) { return new Date(d.getTime() + n * DAY); }
+// Calendar arithmetic, not 24-hour blocks: days are 23 or 25 hours long when
+// the clocks change, which used to shift predictions by a day.
+function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
 function daysBetween(a, b) { return Math.round((b.getTime() - a.getTime()) / DAY); }
 function fmtDate(d) { return d.toLocaleDateString('en-US', {month:'short', day:'numeric'}); }
 function fmtDateFull(d) { return d.toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'}); }
@@ -1284,7 +1457,6 @@ function readCycleInputs() {
 // ══════════════════════════════════════════════
 //  INIT
 // ══════════════════════════════════════════════
-document.getElementById('lastPeriod').valueAsDate = getToday();
 loadState();
 
 // ══════════════════════════════════════════════
@@ -1303,6 +1475,29 @@ function showSec(id, btn) {
   }
   if (id === 'calendar') renderCalendar();
   if (id === 'history')  renderHistory();
+}
+
+// Shared state for assistive tech: mirror the visual selected classes.
+function syncAria() {
+  document.querySelectorAll('.mode-btn,.mucus-opt,.cat-tab,.theme-chip,.landing-chip,.skip-reason').forEach(b =>
+    b.setAttribute('aria-pressed', /(^|\s)(active|selected)/.test(b.className)));
+  document.querySelectorAll('.toggle').forEach(b => b.setAttribute('aria-checked', b.classList.contains('on')));
+  document.querySelectorAll('.tab').forEach(b => b.classList.contains('active') ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+}
+document.addEventListener('click', syncAria);  // runs after the inline handlers
+
+let toastTimer = null, toastUndoFn = null;
+function toast(msg, undoFn) {
+  document.getElementById('toast-text').textContent = msg;
+  document.getElementById('toast-undo').style.display = undoFn ? '' : 'none';
+  toastUndoFn = undoFn || null;
+  document.getElementById('toast').style.display = 'flex';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { document.getElementById('toast').style.display = 'none'; }, undoFn ? 10000 : 5000);
+}
+function toastUndo() {
+  document.getElementById('toast').style.display = 'none';
+  if (toastUndoFn) toastUndoFn();
 }
 
 function toggleHelp(id) {
@@ -1344,15 +1539,48 @@ function renderAppPrefsUI() {
 // ══════════════════════════════════════════════
 //  SKIP CYCLE MODAL
 // ══════════════════════════════════════════════
-function openSkipModal() {
+function skipKeysFor(run) {
+  // Older versions stored the typed "last period" date, which can sit a day
+  // or so away from the first day actually logged.
+  const start = parseKey(run[0]);
+  return Object.keys(skippedCycles).filter(k => run.includes(k) || Math.abs(daysBetween(start, parseKey(k))) <= 3);
+}
+function skipReason(run) {
+  const k = skippedCycles[run[0]] ? run[0] : skipKeysFor(run)[0];
+  return k ? skippedCycles[k] : null;
+}
+// The logged period matching the "last period" input, or that date itself.
+function currentSkipRun() {
+  const lp = getLastPeriodDate();
+  if (!lp) return null;
+  return getPeriodRuns().find(r => r.includes(dKey(lp)) || Math.abs(daysBetween(lp, parseKey(r[0]))) <= 3) || [dKey(lp)];
+}
+let skipOpener = null;
+function openSkipModal(startKey) {
+  const run = startKey ? [startKey] : currentSkipRun();
+  if (!run) { alert('Set a valid "first day of last period" before marking a cycle atypical.'); return; }
+  skipTarget = run[0];
+  skipOpener = document.activeElement;
   currentSkipReason = null;
+  document.getElementById('skip-which').textContent = 'Cycle starting ' + fmtDateFull(parseKey(skipTarget)) + '.';
   document.querySelectorAll('.skip-reason').forEach(r => r.classList.remove('selected'));
   document.getElementById('skip-confirm-btn').disabled = true;
   document.getElementById('skip-modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  document.getElementById('skip-title').focus();
 }
 function closeSkipModal() {
   document.getElementById('skip-modal').classList.remove('open');
+  document.body.style.overflow = '';
+  if (skipOpener && skipOpener.isConnected) skipOpener.focus();
 }
+document.getElementById('skip-modal').addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeSkipModal(); return; }
+  if (e.key !== 'Tab') return;
+  const f = [...e.currentTarget.querySelectorAll('button:not(:disabled)')], first = f[0], last = f[f.length - 1];
+  if (e.shiftKey && (document.activeElement === first || document.activeElement.id === 'skip-title')) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
 function selReason(el, r) {
   document.querySelectorAll('.skip-reason').forEach(x => x.classList.remove('selected'));
   el.classList.add('selected');
@@ -1360,76 +1588,121 @@ function selReason(el, r) {
   document.getElementById('skip-confirm-btn').disabled = false;
 }
 function confirmSkip() {
-  const lp = getLastPeriodDate();
-  if (!lp) { alert('Set a valid "first day of last period" before marking a cycle atypical.'); return; }
-  skippedCycles[dKey(lp)] = currentSkipReason;
+  if (!skipTarget || !currentSkipReason) return;
+  skippedCycles[skipTarget] = currentSkipReason;
   closeSkipModal();
-  document.getElementById('skipped-indicator').style.display = 'block';
-  recalcFromInputs();
-  renderHistory();
+  refreshAll();
   saveState();
 }
-function clearSkip() {
-  const lp = getLastPeriodDate();
-  if (lp) delete skippedCycles[dKey(lp)];
-  document.getElementById('skipped-indicator').style.display = 'none';
-  recalcFromInputs();
-  renderHistory();
+function clearSkip(startKey) {
+  const run = startKey ? getPeriodRuns().find(r => r[0] === startKey) : currentSkipRun();
+  if (run) skipKeysFor(run).forEach(k => delete skippedCycles[k]);
+  refreshAll();
   saveState();
+}
+function refreshSkipIndicator() {
+  const run = currentSkipRun();
+  document.getElementById('skipped-indicator').style.display = run && skipReason(run) ? 'block' : 'none';
 }
 
 // ══════════════════════════════════════════════
 //  OPTIONAL DAILY LOG
 // ══════════════════════════════════════════════
-let mucusSel = null, energySel = null;
-function selMucus(el, v) {
-  document.querySelectorAll('.mucus-opt').forEach(x => x.classList.remove('selected'));
-  el.classList.add('selected');
-  mucusSel = v;
+let mucusSel = null, energySel = null, opkSel = null;
+let logDate = dKey(getToday());   // the day the form belongs to
+let logDirty = false;
+
+// Tapping the selected option again clears it.
+function pickOne(sel, cls, el, current, v) {
+  document.querySelectorAll(sel).forEach(x => x.classList.remove(cls));
+  logDirty = true;
+  if (current === v) return null;
+  el.classList.add(cls);
+  return v;
 }
-function selEnergy(el, v) {
-  document.querySelectorAll('.daily-log-section .mode-btn').forEach(x => x.classList.remove('active-period'));
-  el.classList.add('active-period');
-  energySel = v;
+function selMucus(el, v)  { mucusSel  = pickOne('.mucus-opt', 'selected', el, mucusSel, v); }
+function selEnergy(el, v) { energySel = pickOne('[data-energy]', 'active-period', el, energySel, v); }
+function selOpk(el, v) {
+  opkSel = pickOne('[data-opk]', 'active-period', el, opkSel, v);
+  document.getElementById('opk-note').style.display = opkSel === 'positive' ? 'block' : 'none';
 }
+['bbt-input', 'notes-input'].forEach(id => document.getElementById(id).addEventListener('input', () => {
+  logDirty = true;
+  document.getElementById('bbt-error').style.display = 'none';
+}));
+
 function saveDailyLog() {
-  const bbtRaw = document.getElementById('bbt-input').value;
-  const notes  = document.getElementById('notes-input').value;
-  const k = dKey(getToday());
+  const bbtEl  = document.getElementById('bbt-input');
+  const notes  = document.getElementById('notes-input').value.trim();
   const entry = {};
   if (mucusSel)  entry.mucus  = mucusSel;
-  if (bbtRaw) {
-    // Only persist if it parses to a plausible body-temperature value in °F.
-    const v = parseFloat(bbtRaw);
-    if (Number.isFinite(v) && v >= 95 && v <= 101) entry.bbt = String(v);
+  if (opkSel)    entry.opk    = opkSel;
+  if (bbtEl.value || (bbtEl.validity && bbtEl.validity.badInput)) {
+    const v = parseFloat(bbtEl.value);
+    if (!(v >= 95 && v <= 101)) {
+      document.getElementById('bbt-error').style.display = 'block';
+      bbtEl.focus();
+      return;
+    }
+    entry.bbt = String(v);
   }
   if (energySel) entry.energy = energySel;
-  if (notes)     entry.notes  = notes.trim().slice(0, 2000); // cap pathological input
-  if (Object.keys(entry).length === 0) {
-    delete dailyLogs[k];
-  } else {
-    dailyLogs[k] = entry;
-  }
-  saveState();
+  if (notes)     entry.notes  = notes.slice(0, 2000); // cap pathological input
+  if (Object.keys(entry).length === 0) delete dailyLogs[logDate];
+  else dailyLogs[logDate] = entry;
+  if (!saveState()) return;
+  logDirty = false;
+  renderLogs();
+  renderBbtCard();
   const saved = document.getElementById('log-saved');
-  saved.style.display = 'block';
+  document.getElementById('log-saved-text').textContent = 'Saved for ' + fmtDate(parseKey(logDate));
+  saved.style.display = 'inline';
   setTimeout(() => { saved.style.display = 'none'; }, 2500);
 }
 
-function restoreTodayDailyLog() {
-  const k = dKey(getToday());
-  const e = dailyLogs[k];
-  if (!e) return;
-  if (e.mucus) {
-    const btn = document.querySelector('.mucus-opt[data-mucus="' + CSS.escape(e.mucus) + '"]');
-    if (btn) { btn.classList.add('selected'); mucusSel = e.mucus; }
+function loadLogForm(k) {
+  const e = dailyLogs[k] || {};
+  logDate = k;
+  mucusSel = e.mucus || null; energySel = e.energy || null; opkSel = e.opk || null;
+  const dateEl = document.getElementById('log-date');
+  dateEl.max = dKey(getToday());
+  dateEl.value = k;
+  document.querySelectorAll('.mucus-opt').forEach(b => b.classList.toggle('selected', b.dataset.mucus === mucusSel));
+  document.querySelectorAll('[data-energy]').forEach(b => b.classList.toggle('active-period', b.dataset.energy === energySel));
+  document.querySelectorAll('[data-opk]').forEach(b => b.classList.toggle('active-period', b.dataset.opk === opkSel));
+  document.getElementById('bbt-input').value = e.bbt || '';
+  document.getElementById('notes-input').value = e.notes || '';
+  document.getElementById('opk-note').style.display = opkSel === 'positive' ? 'block' : 'none';
+  document.getElementById('bbt-error').style.display = 'none';
+  logDirty = false;
+  syncAria();
+}
+function changeLogDate(k) {
+  const ok = parseKey(k) && k <= dKey(getToday());
+  if (!ok || (logDirty && !confirm('You have unsaved changes for ' + fmtDate(parseKey(logDate)) + '. Discard them?'))) {
+    document.getElementById('log-date').value = logDate;
+    return false;
   }
-  if (e.bbt)   document.getElementById('bbt-input').value = e.bbt;
-  if (e.notes) document.getElementById('notes-input').value = e.notes;
-  if (e.energy) {
-    const btn = document.querySelector('.daily-log-section .mode-btn[data-energy="' + CSS.escape(e.energy) + '"]');
-    if (btn) { btn.classList.add('active-period'); energySel = e.energy; }
-  }
+  loadLogForm(k);
+  return true;
+}
+function editLog(k) {
+  if (!changeLogDate(k)) return;
+  showSec('tracker');
+  document.querySelector('.daily-log-section').scrollIntoView({ block: 'start' });
+  document.getElementById('log-date').focus({ preventScroll: true });
+}
+
+let logsShown = 14;
+function renderLogs() {
+  const keys = Object.keys(dailyLogs).sort().reverse();
+  document.getElementById('logs-card').style.display = keys.length ? 'block' : 'none';
+  document.getElementById('log-list').innerHTML = keys.slice(0, logsShown).map(k => {
+    const e = dailyLogs[k];
+    const bits = [MUCUS_LABELS[e.mucus] && MUCUS_LABELS[e.mucus] + ' mucus', e.opk && 'OPK ' + e.opk, e.bbt && e.bbt + ' °F', ENERGY_LABELS[e.energy], e.notes].filter(Boolean);
+    return `<li><div><strong>${fmtDateFull(parseKey(k))}</strong><br>${bits.map(esc).join(' · ')}</div><button class="btn-ghost" aria-label="Edit log for ${fmtDateFull(parseKey(k))}" onclick="editLog('${k}')">Edit</button></li>`;
+  }).join('');
+  document.getElementById('logs-more').style.display = keys.length > logsShown ? '' : 'none';
 }
 
 // ══════════════════════════════════════════════
@@ -1443,11 +1716,26 @@ function getPeriodRuns() {
   let runs = [], run = [keys[0]];
   for (let i = 1; i < keys.length; i++) {
     const prev = parseKey(keys[i-1]), cur = parseKey(keys[i]);
-    if (daysBetween(prev, cur) === 1) run.push(keys[i]);
+    // One or two unlogged days inside a period are a missed tap, not a new cycle.
+    if (daysBetween(prev, cur) <= 3) run.push(keys[i]);
     else { runs.push(run); run = [keys[i]]; }
   }
   runs.push(run);
   return runs;
+}
+
+// First to last day, so a missed day in the middle still counts.
+function runLength(run) { return daysBetween(parseKey(run[0]), parseKey(run[run.length - 1])) + 1; }
+
+// Cycle lengths between neighbouring periods. A skipped cycle drops only its own
+// length; gaps outside 18–45 days usually mean a period wasn't logged.
+function averageableGaps(runs) {
+  const gaps = [];
+  for (let i = 1; i < runs.length; i++) {
+    const g = daysBetween(parseKey(runs[i-1][0]), parseKey(runs[i][0]));
+    if (!skipReason(runs[i-1]) && g >= 18 && g <= 45) gaps.push(g);
+  }
+  return gaps;
 }
 
 function deriveStats() {
@@ -1456,7 +1744,7 @@ function deriveStats() {
   let cycleLen = 28, periodLen = 5, lutealLen = 14;
   let src = { cycle: 'default', period: 'default', luteal: 'default' };
 
-  const validRuns = runs.filter(r => !skippedCycles[r[0]]);
+  const validRuns = runs.filter(r => !skipReason(r));
 
   // A run is "in progress" if the most recent logged day is today or
   // yesterday — the user may add more days. Don't fold in-progress runs
@@ -1471,39 +1759,32 @@ function deriveStats() {
     const gap = daysBetween(last, todayD);
     return gap >= 0 && gap <= 1;
   };
-  const completedRuns = validRuns.filter(r => !isInProgress(r));
+  // A single logged day usually means only the start was marked, so it says
+  // nothing about how long the period lasted.
+  const completedRuns = validRuns.filter(r => r.length > 1 && !isInProgress(r));
 
   if (completedRuns.length > 0) {
-    const avg = Math.round(completedRuns.reduce((s,r) => s + r.length, 0) / completedRuns.length);
+    const avg = Math.round(completedRuns.reduce((s,r) => s + runLength(r), 0) / completedRuns.length);
     periodLen = Math.max(2, Math.min(10, avg));
     src.period = 'logged';
   }
-  if (validRuns.length >= 2) {
-    const gaps = [];
-    for (let i = 1; i < validRuns.length; i++) {
-      const a = parseKey(validRuns[i-1][0]), b = parseKey(validRuns[i][0]);
-      const g = daysBetween(a, b);
-      if (g >= 18 && g <= 45) gaps.push(g);
-    }
-    if (gaps.length > 0) {
-      cycleLen = Math.round(gaps.reduce((a,b) => a+b, 0) / gaps.length);
-      cycleLen = Math.max(21, Math.min(40, cycleLen));
-      src.cycle = 'logged (avg of ' + gaps.length + ' cycle' + (gaps.length > 1 ? 's' : '') + ')';
-    }
+  const gaps = averageableGaps(runs);
+  if (gaps.length > 0) {
+    cycleLen = Math.round(gaps.reduce((a,b) => a+b, 0) / gaps.length);
+    cycleLen = Math.max(21, Math.min(40, cycleLen));
+    src.cycle = 'logged (avg of ' + gaps.length + ' cycle' + (gaps.length > 1 ? 's' : '') + ')';
   }
-  if (ovKeys.length > 0) {
-    const lastOvKey = ovKeys[ovKeys.length - 1];
-    const lastOv = parseKey(lastOvKey);
-    const laterPeriods = Object.keys(loggedDays)
-      .filter(k => loggedDays[k] === 'period' && k > lastOvKey).sort();
-    if (laterPeriods.length > 0) {
-      const nextP = parseKey(laterPeriods[0]);
-      const ll = daysBetween(lastOv, nextP);
-      if (ll >= 8 && ll <= 20) { lutealLen = ll; src.luteal = 'logged'; }
-    }
+  // Most recent ovulation that has a period after it.
+  for (let i = ovKeys.length - 1; i >= 0; i--) {
+    const next = runs.find(r => r[0] > ovKeys[i]);
+    if (!next) continue;
+    const ll = daysBetween(parseKey(ovKeys[i]), parseKey(next[0]));
+    if (ll >= 8 && ll <= 20) { lutealLen = ll; src.luteal = 'logged'; break; }
   }
   return { cycleLen, periodLen, lutealLen, src };
 }
+
+const lastDerived = {};  // which fields were last filled from logged data
 
 function recalcFromInputs() {
   const s = deriveStats();
@@ -1522,9 +1803,13 @@ function recalcFromInputs() {
       if (resetEl) resetEl.style.display = derivedAvail ? '' : 'none';
     } else if (derivedAvail) {
       inputEl.value = derivedVal;
+      lastDerived[inputId] = true;
       setStat(statId, derivedVal, derivedSrc);
       if (resetEl) resetEl.style.display = 'none';
     } else {
+      // The logs behind this value were erased: go back to the typical value.
+      if (lastDerived[inputId] || inputEl.value === '') inputEl.value = LIMITS[inputId][2];
+      lastDerived[inputId] = false;
       setStat(statId, inputEl.value, 'default');
       if (resetEl) resetEl.style.display = 'none';
     }
@@ -1548,20 +1833,39 @@ function setStat(id, val, src) {
 function onInputChange(field) {
   // Mark this field as user-overridden so derived data won't overwrite it.
   // lastPeriod isn't in overrides (it's always user-driven) and is left alone.
-  if (field && appPrefs.overrides && field in appPrefs.overrides) {
-    appPrefs.overrides[field] = true;
+  if (LIMITS[field]) {
+    const el = document.getElementById(field), [lo, hi] = LIMITS[field], n = parseInt(el.value, 10);
+    appPrefs.overrides[field] = Number.isFinite(n);
+    if (Number.isFinite(n)) {
+      const v = Math.max(lo, Math.min(hi, n));
+      if (v !== n) toast('This field accepts ' + lo + ' to ' + hi + ' days, so it was set to ' + v + '.');
+      el.value = v;
+    }
   }
-  recalcFromInputs();
-  renderCalendar();
+  refreshAll();
   saveState();
 }
 function resetOverride(field) {
   if (!appPrefs.overrides || !(field in appPrefs.overrides)) return;
   appPrefs.overrides[field] = false;
-  recalcFromInputs();
-  renderCalendar();
+  refreshAll();
   saveState();
-  if (hasCalculated) updateBanner();
+}
+
+// Redraw everything that depends on inputs or logged days, so no two parts of
+// the app can show different dates.
+function refreshAll() {
+  recalcFromInputs();
+  if (hasCalculated && !getLastPeriodDate()) hasCalculated = false;
+  renderResults();
+  updateBanner();
+  renderCalendar();
+  renderHistory();
+  renderCyclePrompt();
+  refreshSkipIndicator();
+  document.getElementById('first-run-hint').style.display = getLastPeriodDate() ? 'none' : 'block';
+  syncAria();
+  scheduleAllNotifications();
 }
 
 // ══════════════════════════════════════════════
@@ -1571,83 +1875,174 @@ function resetOverride(field) {
 // inputs aren't usable yet (no lastPeriod chosen). Callers must handle null.
 function getCycleData() {
   const lp = getLastPeriodDate();
-  if (!lp) return null;
+  return lp ? cycleFrom(lp, loggedOvulationFor(lp)) : null;
+}
+
+// All dates for one cycle starting on lp. If the user logged ovulation for this
+// cycle it replaces the estimate, and the dates after it follow from it.
+function cycleFrom(lp, loggedOv) {
   const { cl, pl, ll } = readCycleInputs();
   // Ovulation needs cl > ll so the day count is forward; clamp defends it.
-  const ov = addDays(lp, Math.max(1, cl - ll));
-  const fwStart = addDays(ov, -5);
-  const testDate = addDays(ov, 14);
-  const nextPeriod = addDays(lp, cl);
-  return { lp, cl, pl, ll, ov, fwStart, fwEnd: ov, testDate, nextPeriod };
+  const ov = loggedOv || addDays(lp, Math.max(1, cl - ll));
+  return {
+    lp, cl, pl, ll, ov, ovLogged: !!loggedOv,
+    fwStart: addDays(ov, -5), fwEnd: ov, testDate: addDays(ov, 14),
+    nextPeriod: loggedOv ? addDays(ov, ll) : addDays(lp, cl)
+  };
+}
+
+// Latest ovulation logged in the cycle that began on lp, if any.
+function loggedOvulationFor(lp) {
+  const todayKey = dKey(getToday()), from = dKey(addDays(lp, 1)), to = dKey(addDays(lp, 45));
+  const next = getPeriodRuns().find(r => daysBetween(lp, parseKey(r[0])) >= 10);
+  const k = Object.keys(loggedDays).filter(k => loggedDays[k] === 'ovulation' &&
+    k >= from && k <= to && k <= todayKey && (!next || k < next[0])).sort().pop();
+  return k ? parseKey(k) : null;
+}
+
+// The cycle to show today. When the predicted next period date has passed with
+// no new period entered, "late" is true and view stays on the cycle that just
+// ended — the app must not claim a period it only predicted. Once the next
+// estimated fertile window begins, the view moves on to that estimated cycle.
+function getCurrentCycle() {
+  let cyc = getCycleData();
+  if (!cyc) return null;
+  const today = getToday();
+  let prev = null, rolled = 0;
+  while (ts0(today) >= ts0(cyc.nextPeriod)) { prev = cyc; cyc = cycleFrom(cyc.nextPeriod); rolled++; }
+  const lateDays = daysBetween(cyc.lp, new Date(ts0(today)));
+  const late = rolled > 0 && lateDays < Math.max(3, daysBetween(cyc.lp, cyc.fwStart));
+  return { view: late ? prev : cyc, late, lateDays, rolled };
 }
 
 // ══════════════════════════════════════════════
-//  REMINDER BANNER
+//  STARTING A NEW CYCLE
 // ══════════════════════════════════════════════
-function updateBanner() {
-  if (!hasCalculated) return;
-  const c = getCycleData();
-  if (!c) return;  // invalid inputs — leave banner in its previous state
-  // If the saved cycle is so far in the past that it predates several
-  // complete cycles, roll the reference period forward so the banner
-  // describes the current cycle instead of falling into "none".
-  const todayTs = ts0(getToday());
-  let lp = c.lp;
-  while (todayTs >= ts0(addDays(lp, c.cl))) lp = addDays(lp, c.cl);
-  const ov         = addDays(lp, Math.max(1, c.cl - c.ll));
-  const fwStart    = addDays(ov, -5);
-  const testDate   = addDays(ov, 14);
-  const nextPeriod = addDays(lp, c.cl);
+// A logged period that looks like a new cycle but isn't the "last period" yet.
+function pendingCycleStart() {
+  const todayKey = dKey(getToday());
+  const run = getPeriodRuns().filter(r => r[0] <= todayKey).pop();
+  if (!run || run[0] === appPrefs.dismissedCycleStart) return null;
+  const lp = getLastPeriodDate();
+  if (!lp) return run[0];
+  if (run[0] === dKey(lp)) return null;
+  return run.includes(dKey(lp)) || daysBetween(lp, parseKey(run[0])) >= 18 ? run[0] : null;
+}
+function renderCyclePrompt() {
+  const k = pendingCycleStart();
+  document.querySelectorAll('.new-cycle-prompt').forEach(el => {
+    el.style.display = k ? 'block' : 'none';
+    el.innerHTML = k ? `<strong>You logged a period starting ${fmtDate(parseKey(k))}.</strong> Use it as the start of your current cycle? Your dates and reminders will update.
+      <div class="action-row"><button class="btn btn-primary btn-sm" onclick="acceptCycleStart('${k}')">Yes, update my dates</button><button class="btn btn-sm" onclick="dismissCycleStart('${k}')">Not now</button></div>` : '';
+  });
+}
+function acceptCycleStart(k) {
+  document.getElementById('lastPeriod').value = k;
+  hasCalculated = true;
+  refreshAll();
+  saveState();
+  toast('Dates updated from ' + fmtDate(parseKey(k)) + '.');
+}
+function dismissCycleStart(k) {
+  appPrefs.dismissedCycleStart = k;
+  refreshAll();
+  saveState();
+}
+function periodStartedToday() {
+  const k = dKey(getToday()), lpEl = document.getElementById('lastPeriod');
+  const before = { lp: lpEl.value, day: loggedDays[k] };
+  loggedDays[k] = 'period';
+  acceptCycleStart(k);
+  toast('Period start logged for today.', () => {
+    if (before.day) loggedDays[k] = before.day; else delete loggedDays[k];
+    lpEl.value = before.lp;
+    refreshAll();
+    saveState();
+  });
+}
 
-  const diff = d => Math.round((ts0(d) - todayTs) / DAY);
+// ══════════════════════════════════════════════
+//  BANNER
+// ══════════════════════════════════════════════
+function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
+
+function updateBanner() {
   const banner = document.getElementById('reminder-banner');
   const icon  = document.getElementById('b-icon');
   const title = document.getElementById('b-title');
   const sub   = document.getElementById('b-sub');
   const pills = document.getElementById('b-pills');
-
-  const dOv        = diff(ov);
-  const dFwStart   = diff(fwStart);
-  const dTest      = diff(testDate);
-  const dNextPeriod= diff(nextPeriod);
+  const actions = document.getElementById('b-actions');
+  const cur = hasCalculated ? getCurrentCycle() : null;
+  pills.innerHTML = '';
+  actions.innerHTML = '';
+  if (!cur) {
+    banner.className = 'reminder-banner none';
+    icon.textContent = '🌸';
+    title.textContent = 'Welcome to Azalea';
+    sub.innerHTML = 'Open the <strong>Cycle</strong> tab to enter your info — your fertile window, ovulation day, and reminders will appear here.';
+    return;
+  }
+  const c = cur.view, todayTs = ts0(getToday());
+  const { lp, ov, fwStart, testDate, nextPeriod } = c;
+  const diff = d => Math.round((ts0(d) - todayTs) / DAY);
+  const dOv = diff(ov), dFwStart = diff(fwStart), dTest = diff(testDate), dNextPeriod = diff(nextPeriod);
 
   let phase = 'none';
 
-  if (todayTs >= ts0(lp) && todayTs <= ts0(addDays(lp, c.pl-1))) {
+  if (cur.late && pendingCycleStart()) {
+    icon.textContent = '📅';
+    title.textContent = 'Your dates need a quick update.';
+    sub.textContent = 'You logged a new period. Choose below whether to start a new cycle from it.';
+  } else if (cur.late && cur.rolled > 1) {
+    icon.textContent = '📅';
+    title.textContent = 'Your dates may be out of date.';
+    sub.textContent = 'The last period you entered started ' + fmtDate(getLastPeriodDate()) + '. Mark your most recent period on the Calendar to get useful estimates.';
+  } else if (cur.late) {
+    phase = 'test'; icon.textContent = '🧪';
+    title.textContent = cur.lateDays === 0 ? 'Your period is expected around today.'
+      : 'Your period was expected ' + plural(cur.lateDays, 'day') + ' ago.';
+    sub.textContent = (dTest <= 0 ? "If it hasn't started, you can take a pregnancy test now. If it's negative and your period still doesn't come, test again in a few days."
+      : "If it hasn't started, the earliest reliable day to test is " + fmtDate(testDate) + '.') + ' Dates are estimates, so a few days either way is common.';
+    actions.innerHTML = '<button class="btn btn-sm" onclick="periodStartedToday()">My period started today</button><button class="btn btn-sm" onclick="showSec(\'calendar\')">It started another day</button>';
+  } else if (cur.rolled === 0 && todayTs >= ts0(lp) && todayTs <= ts0(addDays(lp, c.pl-1)) && !c.ovLogged) {
     phase = 'period'; icon.textContent = '🩸';
     title.textContent = 'You are currently on your period.';
-    sub.textContent = 'Your fertile window opens in ' + dFwStart + ' day' + (dFwStart===1?'':'s') + ' (' + fmtDate(fwStart) + ').';
+    sub.textContent = dFwStart > 0
+      ? 'Your fertile window is estimated to open in ' + plural(dFwStart, 'day') + ' (' + fmtDate(fwStart) + ').'
+      : 'With a short cycle, your estimated fertile window (' + fmtDate(fwStart) + '–' + fmtDate(ov) + ') can overlap your period.';
   } else if (todayTs >= ts0(fwStart) && todayTs < ts0(ov)) {
     phase = 'fertile'; icon.textContent = '⭐';
-    title.textContent = 'You are in your fertile window.';
-    sub.textContent = 'Ovulation expected in ' + dOv + ' day' + (dOv===1?'':'s') + ' on ' + fmtDate(ov) + '. One of your best days to try.';
+    title.textContent = 'You are in your estimated fertile window.';
+    sub.textContent = 'Ovulation expected in ' + plural(dOv, 'day') + ' on ' + fmtDate(ov) + '. Sex every 1–2 days is enough. An OPK can help narrow down the timing.';
   } else if (todayTs === ts0(ov)) {
     phase = 'ovulation'; icon.textContent = '🎯';
-    title.textContent = 'Today is your estimated ovulation day.';
-    sub.textContent = 'Highest-fertility day. Tonight and tomorrow are still within your fertile window.';
+    title.textContent = c.ovLogged ? 'You logged ovulation today.' : 'Today is your estimated ovulation day.';
+    sub.textContent = 'This is the last day of your fertile window. Today and the two days before it are usually the best days to try.';
   } else if (todayTs > ts0(ov) && todayTs < ts0(testDate)) {
     phase = 'luteal'; icon.textContent = '🌙';
     title.textContent = 'You are in your luteal phase (the waiting phase).';
-    sub.textContent = 'Earliest pregnancy test: ' + fmtDate(testDate) + ' (' + dTest + ' day' + (dTest===1?'':'s') + ' away). Testing before then risks a false negative.';
+    sub.textContent = 'Earliest pregnancy test: ' + fmtDate(testDate) + ' (' + plural(dTest, 'day') + ' away). Testing before then risks a false negative.';
   } else if (todayTs >= ts0(testDate) && todayTs < ts0(nextPeriod)) {
     phase = 'test'; icon.textContent = '🧪';
     title.textContent = 'You can now take a pregnancy test.';
-    sub.textContent = 'hCG levels should be detectable from today. Use first-morning urine for best results.';
+    sub.textContent = "A test may be able to detect pregnancy from today. If it's negative and your period doesn't come, test again in a few days.";
   } else if (dNextPeriod >= 0 && dNextPeriod <= 7) {
     phase = 'period'; icon.textContent = '📅';
-    title.textContent = 'Your next period is expected in ' + dNextPeriod + ' day' + (dNextPeriod===1?'':'s') + '.';
-    sub.textContent = 'Expected ' + fmtDate(nextPeriod) + '. Fertile window follows ~' + Math.max(0, c.cl - c.ll - 5) + ' days later.';
+    title.textContent = 'Your next period is expected in ' + plural(dNextPeriod, 'day') + '.';
+    sub.textContent = 'Expected ' + fmtDate(nextPeriod) + '.';
   } else if (dFwStart > 0 && dFwStart <= 7) {
     phase = 'fertile'; icon.textContent = '⭐';
-    title.textContent = 'Your fertile window is coming up in ' + dFwStart + ' day' + (dFwStart===1?'':'s') + '.';
+    title.textContent = 'Your fertile window is coming up in ' + plural(dFwStart, 'day') + '.';
     sub.textContent = 'Opens ' + fmtDate(fwStart) + ', ovulation estimated ' + fmtDate(ov) + '.';
   } else {
-    phase = 'none'; icon.textContent = '📅';
+    icon.textContent = '📅';
     title.textContent = 'Tracking is active.';
     sub.textContent = 'Next period ~' + fmtDate(nextPeriod) + '. Fertile window ~' + fmtDate(fwStart) + '–' + fmtDate(ov) + '.';
   }
+  if (cur.rolled > 0 && !cur.late)
+    sub.textContent += ' These dates assume your last period came when predicted. Log it on the Calendar to correct them.';
 
-  pills.innerHTML = '';
   const addPill = (label, cls) => {
     const p = document.createElement('div');
     p.className = 'bpill ' + cls;
@@ -1655,41 +2050,54 @@ function updateBanner() {
     pills.appendChild(p);
   };
   addPill('Fertile window: ' + fmtDate(fwStart) + '–' + fmtDate(ov), 'bpill-green');
-  addPill('Ovulation: ' + fmtDate(ov), 'bpill-pink');
+  addPill('Ovulation' + (c.ovLogged ? ' (logged): ' : ': ') + fmtDate(ov), 'bpill-pink');
   addPill('Pregnancy test from: ' + fmtDate(testDate), 'bpill-purple');
-  addPill('Next period ~' + fmtDate(nextPeriod), 'bpill-amber');
+  addPill((cur.late ? 'Period expected: ' : 'Next period ~') + fmtDate(nextPeriod), 'bpill-amber');
   banner.className = 'reminder-banner ' + phase;
 }
 
 // ══════════════════════════════════════════════
 //  CALCULATE
 // ══════════════════════════════════════════════
+// Summary cards + phase timeline, for the same cycle the banner describes.
+function renderResults() {
+  const cur = hasCalculated ? getCurrentCycle() : null;
+  document.getElementById('results').style.display = cur ? 'block' : 'none';
+  if (!cur) return;
+  const c = cur.view;
+  document.getElementById('r-ov').textContent   = fmtDate(c.ov);
+  document.getElementById('r-ov-lbl').textContent = c.ovLogged ? 'Ovulation (logged)' : 'Est. ovulation day';
+  document.getElementById('r-fw').textContent   = fmtDate(c.fwStart);
+  document.getElementById('r-test').textContent = fmtDate(c.testDate);
+  const bar = (cls, ic, name, text) => `<div class="phase-bar ph-${cls}"><i class="ti ti-${ic}"></i><div><strong>${name}</strong> — ${text}</div></div>`;
+  const span = (a, b) => fmtDate(a) + ' to ' + fmtDate(b);
+  const folStart = addDays(c.lp, c.pl), folEnd = addDays(c.fwStart, -1);
+  document.getElementById('phase-timeline').innerHTML =
+    bar('period', 'droplet', 'Menstruation', span(c.lp, addDays(c.lp, c.pl-1))) +
+    (folStart <= folEnd ? bar('follicular', 'arrow-up', 'Follicular phase', span(folStart, folEnd)) : '') +
+    bar('fertile', 'star', 'Fertile window', span(c.fwStart, c.fwEnd) + ' <em>(best days to try)</em>') +
+    bar('ovulation', 'circle-dot', 'Ovulation day' + (c.ovLogged ? ' (logged)' : ''), fmtDate(c.ov)) +
+    bar('luteal', 'moon', 'Luteal phase', span(addDays(c.ov, 1), addDays(c.nextPeriod, -1))) +
+    bar('test', 'test-pipe', 'Earliest pregnancy test', fmtDate(c.testDate));
+}
+
 function calculate() {
-  const c = getCycleData();
-  if (!c) {
+  const lp = getLastPeriodDate();
+  if (!lp) {
     alert('Please set the first day of your last period before calculating.');
     return;
   }
+  if (ts0(lp) > ts0(getToday())) {
+    alert('The first day of your last period can\'t be in the future.');
+    return;
+  }
   hasCalculated = true;
-  document.getElementById('r-ov').textContent   = fmtDate(c.ov);
-  document.getElementById('r-fw').textContent   = fmtDate(c.fwStart);
-  document.getElementById('r-test').textContent = fmtDate(c.testDate);
-  document.getElementById('phase-timeline').innerHTML = `
-    <div class="phase-bar ph-period"><i class="ti ti-droplet"></i><div><strong>Menstruation</strong> — ${fmtDate(c.lp)} to ${fmtDate(addDays(c.lp,c.pl-1))}</div></div>
-    <div class="phase-bar ph-follicular"><i class="ti ti-arrow-up"></i><div><strong>Follicular phase</strong> — ${fmtDate(addDays(c.lp,c.pl))} to ${fmtDate(addDays(c.fwStart,-1))}</div></div>
-    <div class="phase-bar ph-fertile"><i class="ti ti-star"></i><div><strong>Fertile window</strong> — ${fmtDate(c.fwStart)} to ${fmtDate(c.fwEnd)} <em>(best days to try)</em></div></div>
-    <div class="phase-bar ph-ovulation"><i class="ti ti-circle-dot"></i><div><strong>Ovulation day</strong> — ${fmtDate(c.ov)}</div></div>
-    <div class="phase-bar ph-luteal"><i class="ti ti-moon"></i><div><strong>Luteal phase</strong> — ${fmtDate(addDays(c.ov,1))} to ${fmtDate(addDays(c.nextPeriod,-1))}</div></div>
-    <div class="phase-bar ph-test"><i class="ti ti-test-pipe"></i><div><strong>Earliest pregnancy test</strong> — ${fmtDate(c.testDate)}</div></div>
-  `;
-  document.getElementById('results').style.display = 'block';
-  updateBanner();
-  renderCalendar();
+  refreshAll();
   saveState();
-  if (notifPrefs.enabled) scheduleAllNotifications().catch(e => console.warn('schedule failed', e));
   // Inputs live on the Cycle tab now — switch the user to Tracker so they
   // see the freshly-calculated banner + phase timeline right away.
   showSec('tracker');
+  document.getElementById('b-title').focus();
 }
 
 // ══════════════════════════════════════════════
@@ -1697,7 +2105,7 @@ function calculate() {
 // ══════════════════════════════════════════════
 function setMode(m) {
   editMode = m;
-  document.querySelectorAll('.mode-btn').forEach(b => b.className = 'mode-btn');
+  document.querySelectorAll('#calendar .mode-btn').forEach(b => b.className = 'mode-btn');
   document.getElementById('mb-' + m).classList.add('active-' + m);
   const hints = {
     period:   'Tap days to mark or unmark period days.',
@@ -1711,28 +2119,27 @@ function setMode(m) {
 // a given day. Predictions never feed into history — only loggedDays drives
 // stats — but we keep them visible so the user can compare expected vs
 // actual at a glance.
-function getDayInfo(date) {
-  const k = dKey(date);
-  const logged = loggedDays[k] || null;
+function getDayInfo(date, cycles) {
+  const logged = loggedDays[dKey(date)] || null;
+  const t = ts0(date);
   let predicted = null;
-  if (hasCalculated) {
-    const c = getCycleData();
-    if (c) {
-      const t = ts0(date);
-      for (let ci = 0; ci < 24; ci++) {
-        const lp = addDays(c.lp, ci * c.cl);
-        if (ts0(lp) - t > c.cl * DAY) break;
-        const ov = addDays(lp, Math.max(1, c.cl - c.ll));
-        const fwStart  = addDays(ov, -5);
-        const testDate = addDays(ov, 14);
-        if (t >= ts0(lp) && t <= ts0(addDays(lp, c.pl-1))) { predicted = 'period'; break; }
-        if (t === ts0(ov))       { predicted = 'ovulation'; break; }
-        if (t >= ts0(fwStart) && t <= ts0(ov)) { predicted = 'fertile'; break; }
-        if (t === ts0(testDate)) { predicted = 'test'; break; }
-      }
-    }
+  for (const c of cycles) {
+    if (ts0(c.lp) > t) break;
+    if (t <= ts0(addDays(c.lp, c.pl-1)))        predicted = 'period';
+    else if (t === ts0(c.ov))                   predicted = 'ovulation';
+    else if (t >= ts0(c.fwStart) && t < ts0(c.ov)) predicted = 'fertile';
+    else if (t === ts0(c.testDate))             predicted = 'test';
+    if (predicted) break;
   }
   return { logged, predicted };
+}
+
+// Predicted cycles from the last period up to a date.
+function cyclesUntil(end) {
+  const out = [];
+  let c = hasCalculated ? getCycleData() : null;
+  while (c && c.lp <= end && out.length < 60) { out.push(c); c = cycleFrom(c.nextPeriod); }
+  return out;
 }
 
 function renderCalendar() {
@@ -1742,12 +2149,17 @@ function renderCalendar() {
   const firstDay    = new Date(calYear, calMonth, 1).getDay();
   const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
   const todayKey    = dKey(getToday());
+  const cycles = cyclesUntil(new Date(calYear, calMonth, daysInMonth));
+  const names = { period: 'period', ovulation: 'ovulation', fertile: 'fertile window', test: 'earliest pregnancy test' };
+  const describe = i => (i.logged ? names[i.logged] + ' logged' : 'nothing logged') + (i.predicted ? ', ' + names[i.predicted] + ' predicted' : '');
+  const body = document.getElementById('cal-body');
+  const focused = body.contains(document.activeElement) ? document.activeElement.dataset.key : null;
   let html = '';
   for (let i = 0; i < firstDay; i++) html += `<div class="cal-day empty"></div>`;
   for (let d = 1; d <= daysInMonth; d++) {
     const date   = new Date(calYear, calMonth, d);
     const isToday = dKey(date) === todayKey;
-    const info   = getDayInfo(date);
+    const info   = getDayInfo(date, cycles);
     let cls = 'cal-day';
     if (isToday) cls += ' today';
     if (info.logged)    cls += ' logged-' + info.logged;
@@ -1755,9 +2167,12 @@ function renderCalendar() {
       cls += ' predicted-' + info.predicted + ' has-prediction';
       if (!info.logged) cls += ' predicted-only';
     }
-    html += `<div class="${cls}" onclick="toggleDay(${calYear},${calMonth},${d})">${d}</div>`;
+    html += `<button type="button" class="${cls}" data-key="${dKey(date)}"${isToday ? ' aria-current="date"' : ''} aria-label="${date.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric'})}, ${describe(info)}" onclick="toggleDay(${calYear},${calMonth},${d})">${d}</button>`;
   }
-  document.getElementById('cal-body').innerHTML = html;
+  body.innerHTML = html;
+  if (focused) body.querySelector('[data-key="' + focused + '"]')?.focus({ preventScroll: true });
+  const t = describe(getDayInfo(getToday(), cyclesUntil(getToday())));
+  document.getElementById('cal-today').textContent = 'Today, ' + fmtDate(getToday()) + ': ' + t + '.';
 }
 
 function toggleDay(y, m, d) {
@@ -1771,12 +2186,8 @@ function toggleDay(y, m, d) {
     loggedDays[k] = loggedDays[k] === 'ovulation' ? undefined : 'ovulation';
     if (!loggedDays[k]) delete loggedDays[k];
   }
-  recalcFromInputs();
-  renderCalendar();
-  renderHistory();
-  if (hasCalculated) updateBanner();
+  refreshAll();
   saveState();
-  if (notifPrefs.enabled && hasCalculated) scheduleAllNotifications().catch(e => console.warn('schedule failed', e));
 }
 
 function prevMonth() { calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; } renderCalendar(); }
@@ -1786,13 +2197,15 @@ function nextMonth() { calMonth++; if (calMonth > 11) { calMonth = 0; calYear++;
 //  HISTORY
 // ══════════════════════════════════════════════
 function renderHistory() {
+  renderLogs();
+  renderBbtCard();
   const runs = getPeriodRuns();
   const container = document.getElementById('history-content');
   const insightsCard = document.getElementById('pattern-insights');
   const insightsDiv  = document.getElementById('insights-content');
 
   if (runs.length < 1) {
-    container.innerHTML = '<div class="history-empty"><i class="ti ti-calendar-off" style="font-size:28px;display:block;margin-bottom:8px;opacity:.4"></i>No cycle history yet.<br><span style="font-size:12px">Mark period start days on the Calendar tab to begin building your history.</span></div>';
+    container.innerHTML = '<div class="history-empty"><i class="ti ti-calendar-off" style="font-size:28px;display:block;margin-bottom:8px;opacity:.4"></i>No cycle history yet.<br><span style="font-size:12px">Mark each day of your period on the Calendar tab to begin building your history.</span></div>';
     insightsCard.style.display = 'none';
     return;
   }
@@ -1800,23 +2213,24 @@ function renderHistory() {
   const cycles = [];
   for (let i = 0; i < runs.length; i++) {
     const start = parseKey(runs[i][0]);
-    const pLen  = runs[i].length;
+    const pLen  = runLength(runs[i]);
     let cycleLen = null;
     if (i < runs.length - 1) {
       cycleLen = daysBetween(start, parseKey(runs[i+1][0]));
     }
-    const skipped = !!skippedCycles[runs[i][0]];
-    cycles.push({ start, pLen, cycleLen, skipped, reason: skippedCycles[runs[i][0]] || null });
+    const reason = skipReason(runs[i]);
+    cycles.push({ key: runs[i][0], start, pLen, cycleLen, skipped: !!reason, reason });
   }
 
   const validLengths = cycles.filter(c => !c.skipped && c.cycleLen !== null).map(c => c.cycleLen);
-  const avgLen = validLengths.length > 0 ? Math.round(validLengths.reduce((a,b) => a+b, 0) / validLengths.length) : null;
+  const gaps = averageableGaps(runs);  // same numbers the Cycle tab averages
+  const avgLen = gaps.length > 0 ? Math.round(gaps.reduce((a,b) => a+b, 0) / gaps.length) : null;
   const maxLen = validLengths.length > 0 ? Math.max(...validLengths) : null;
 
   let html = `<table class="history-table"><thead><tr><th>Cycle start</th><th>Period</th><th>Cycle length</th><th>Status</th></tr></thead><tbody>`;
   cycles.forEach(c => {
     let badge = '';
-    if (c.skipped) badge = `<span class="ht-badge ht-skip">Atypical${c.reason ? ' · ' + c.reason.replace(/_/g,' ') : ''}</span>`;
+    if (c.skipped) badge = `<span class="ht-badge ht-skip">Atypical · ${SKIP_REASONS[c.reason] || 'Other'}</span>`;
     else if (c.cycleLen === null) badge = `<span class="ht-badge" style="background:var(--color-background-secondary);color:var(--color-text-secondary)">In progress</span>`;
     else if (c.cycleLen < 24) badge = `<span class="ht-badge ht-short">Short</span>`;
     else if (c.cycleLen > 35) badge = `<span class="ht-badge ht-long">Long</span>`;
@@ -1826,11 +2240,11 @@ function renderHistory() {
       ? `<div class="cycle-bar-wrap"><div class="cycle-bar" style="width:${Math.round((c.cycleLen/maxLen)*100)}px;max-width:80px;${c.skipped?'opacity:.4':''}"></div>${c.cycleLen} days</div>`
       : (c.cycleLen !== null ? c.cycleLen + ' days' : 'Current');
 
-    html += `<tr><td>${fmtDateFull(c.start)}</td><td>${c.pLen} day${c.pLen===1?'':'s'}</td><td>${barHtml}</td><td>${badge}</td></tr>`;
+    html += `<tr><td>${fmtDateFull(c.start)}</td><td>${c.pLen} day${c.pLen===1?'':'s'}</td><td>${barHtml}</td><td>${badge}<br><button class="btn-ghost" style="font-size:11px" aria-label="${c.skipped ? 'Include' : 'Mark as atypical:'} cycle starting ${fmtDateFull(c.start)}" onclick="${c.skipped ? 'clearSkip' : 'openSkipModal'}('${c.key}')">${c.skipped ? 'Undo' : 'Mark atypical'}</button></td></tr>`;
   });
 
-  if (avgLen) html += `</tbody></table><p class="avg-line" style="margin-top:10px">Your average cycle length: <strong>${avgLen} days</strong> (based on ${validLengths.length} logged cycle${validLengths.length===1?'':'s'}, excluding atypical)</p>`;
-  else html += `</tbody></table><p class="avg-line" style="margin-top:10px">Log at least 2 complete cycles to see your average.</p>`;
+  if (avgLen) html += `</tbody></table><p class="avg-line" style="margin-top:10px">Your average cycle length: <strong>${avgLen} days</strong> (based on ${gaps.length} logged cycle${gaps.length===1?'':'s'}, excluding atypical and any outside 18–45 days)</p>`;
+  else html += `</tbody></table><p class="avg-line" style="margin-top:10px">Log the start of your next period to see your average.</p>`;
   container.innerHTML = html;
 
   if (validLengths.length >= 2) {
@@ -1838,21 +2252,155 @@ function renderHistory() {
     const minL = Math.min(...validLengths), maxL = Math.max(...validLengths), variation = maxL - minL;
     let insHtml = '';
     if (variation <= 3)
-      insHtml += `<div class="phase-bar ph-fertile"><i class="ti ti-check"></i><div><strong>Very regular cycle.</strong> Varies by only ${variation} days — excellent for calendar-based prediction accuracy.</div></div>`;
+      insHtml += `<div class="phase-bar ph-fertile"><i class="ti ti-check"></i><div><strong>Very regular cycle.</strong> Varies by only ${variation} day${variation===1?'':'s'}, so calendar estimates are more useful for you. They still can't confirm ovulation.</div></div>`;
     else if (variation <= 7)
       insHtml += `<div class="phase-bar ph-luteal"><i class="ti ti-alert-triangle"></i><div><strong>Moderate variation.</strong> Varies by ${variation} days. OPK testing recommended to pinpoint ovulation.</div></div>`;
     else
-      insHtml += `<div class="phase-bar ph-period"><i class="ti ti-alert-circle"></i><div><strong>High variation (${variation} days).</strong> Irregular cycles make calendar prediction less reliable. OPK testing and/or BBT charting strongly recommended. Consider discussing with a doctor if consistent.</div></div>`;
+      insHtml += `<div class="phase-bar ph-luteal"><i class="ti ti-alert-circle"></i><div><strong>High variation (${variation} days).</strong> Irregular cycles make calendar prediction less reliable. OPK testing and/or BBT charting strongly recommended. Consider discussing with a doctor if consistent.</div></div>`;
 
     const shortCount = validLengths.filter(l => l < 24).length;
     const longCount  = validLengths.filter(l => l > 35).length;
-    if (shortCount > 0) insHtml += `<div class="phase-bar ph-period"><i class="ti ti-info-circle"></i><div><strong>${shortCount} short cycle${shortCount>1?'s':''} detected.</strong> Cycles under 24 days can indicate a short follicular or luteal phase. Worth mentioning to a doctor if recurring.</div></div>`;
-    if (longCount  > 0) insHtml += `<div class="phase-bar ph-follicular"><i class="ti ti-info-circle"></i><div><strong>${longCount} long cycle${longCount>1?'s':''} detected.</strong> Cycles over 35 days may indicate delayed or absent ovulation. OPK testing can help clarify.</div></div>`;
+    if (shortCount > 0) insHtml += `<div class="phase-bar ph-luteal"><i class="ti ti-info-circle"></i><div><strong>${shortCount} short cycle${shortCount>1?'s':''} detected.</strong> Cycles under 24 days can indicate a short follicular or luteal phase. Worth mentioning to a doctor if recurring.</div></div>`;
+    if (longCount  > 0) insHtml += `<div class="phase-bar ph-follicular"><i class="ti ti-info-circle"></i><div><strong>${longCount} long cycle${longCount>1?'s':''} detected.</strong> Cycles over 35 days may indicate delayed or absent ovulation, or a period that wasn't logged. OPK testing can help clarify.</div></div>`;
     if (!shortCount && !longCount && variation <= 7)
-      insHtml += `<div class="phase-bar ph-fertile" style="opacity:.7"><i class="ti ti-sparkles"></i><div>All logged cycles fall within the normal range (21–35 days). Keep logging to refine predictions further.</div></div>`;
+      insHtml += `<div class="phase-bar ph-fertile"><i class="ti ti-sparkles"></i><div>All logged cycles are 24–35 days, within the normal range (21–35). Keep logging to refine predictions further.</div></div>`;
     insightsDiv.innerHTML = insHtml;
   } else {
     insightsCard.style.display = 'none';
+  }
+}
+
+// ══════════════════════════════════════════════
+//  TEMPERATURE CHART
+// ══════════════════════════════════════════════
+// Start keys of every cycle we know about, oldest first.
+function cycleStarts() {
+  const s = getPeriodRuns().map(r => r[0]), lp = getLastPeriodDate();
+  if (lp && !s.some(k => Math.abs(daysBetween(lp, parseKey(k))) <= 9)) s.push(dKey(lp));
+  return s.sort();
+}
+function bbtReadings(startKey) {
+  const starts = cycleStarts(), start = parseKey(startKey), next = starts[starts.indexOf(startKey) + 1];
+  const last = next ? addDays(parseKey(next), -1) : addDays(start, 59);
+  return Object.keys(dailyLogs).filter(k => dailyLogs[k].bbt && k >= startKey && k <= dKey(last)).sort()
+    .map(k => ({ k, day: daysBetween(start, parseKey(k)) + 1, v: parseFloat(dailyLogs[k].bbt) }));
+}
+// Three readings above the six before them, all on consecutive days, with at
+// least one 0.4°F higher. Returns the first high day, or null.
+function findShift(pts) {
+  for (let i = 6; i + 2 < pts.length; i++) {
+    const w = pts.slice(i - 6, i + 3);
+    if (w[8].day - w[0].day !== 8) continue;
+    const base = Math.max(...w.slice(0, 6).map(p => p.v)), high = w.slice(6).map(p => p.v - base);
+    if (high.every(d => d > 0.001) && Math.max(...high) >= 0.399) return { first: w[6], base };
+  }
+  return null;
+}
+function renderBbtCard() {
+  const starts = cycleStarts().filter(k => bbtReadings(k).length).reverse();
+  document.getElementById('bbt-card').style.display = starts.length ? 'block' : 'none';
+  if (!starts.length) return;
+  const sel = document.getElementById('bbt-cycle'), keep = sel.value;
+  sel.innerHTML = starts.map(k => `<option value="${k}">Started ${fmtDateFull(parseKey(k))}</option>`).join('');
+  sel.value = starts.includes(keep) ? keep : starts[0];
+  renderBbtChart();
+}
+let bbtPoints = [];
+function renderBbtChart() {
+  const startKey = document.getElementById('bbt-cycle').value, pts = bbtReadings(startKey), shift = findShift(pts);
+  const W = 340, H = 190, L = 34, R = 8, T = 10, B = 34, days = Math.max(28, pts[pts.length-1].day);
+  const vals = pts.map(p => p.v), lo = Math.floor(Math.min(...vals) * 5 - 1) / 5, hi = Math.ceil(Math.max(...vals) * 5 + 1) / 5;
+  const x = d => L + (d - 1) / (days - 1) * (W - L - R), y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  bbtPoints = pts.map(p => ({ ...p, x: x(p.day), y: y(p.v) }));
+  let g = '';
+  for (let i = 0; i <= 3; i++) {
+    const v = lo + (hi - lo) * i / 3;
+    g += `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--color-border-secondary)" stroke-width="1"/><text x="${L-5}" y="${y(v)+3}" text-anchor="end">${v.toFixed(1)}</text>`;
+  }
+  for (let d = 1; d <= days; d += 7) g += `<text x="${x(d)}" y="${H-20}" text-anchor="middle">Day ${d}</text>`;
+  if (shift) g += `<line x1="${L}" x2="${W-R}" y1="${y(shift.base)}" y2="${y(shift.base)}" stroke="var(--color-text-tertiary)" stroke-dasharray="4 3"/>`;
+  // Missed days leave a gap instead of an invented line.
+  g += `<path d="${bbtPoints.map((p, i) => (i && p.day - bbtPoints[i-1].day === 1 ? 'L' : 'M') + p.x.toFixed(1) + ' ' + p.y.toFixed(1)).join('')}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>`;
+  g += bbtPoints.map(p => `<circle cx="${p.x}" cy="${p.y}" r="3.5" fill="var(--accent)" stroke="var(--color-background-primary)" stroke-width="1.5"/>`).join('');
+  const start = parseKey(startKey);
+  let hasOpk = false;
+  for (let d = 1; d <= days; d++) if ((dailyLogs[dKey(addDays(start, d - 1))] || {}).opk === 'positive') {
+    hasOpk = true;
+    g += `<text x="${x(d)}" y="${H-5}" text-anchor="middle" style="font-weight:700">LH+</text>`;
+  }
+  document.getElementById('bbt-chart').innerHTML = `<svg class="bbt-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Waking temperature by cycle day, ${pts.length} readings from ${Math.min(...vals)} to ${Math.max(...vals)} °F. Each reading is listed under Past daily logs." onpointermove="bbtHover(event)" onpointerdown="bbtHover(event)">${g}</svg>`;
+  document.getElementById('bbt-tip').textContent = 'Tap a point to see its reading.';
+  document.getElementById('bbt-note').textContent = (shift
+    ? 'Possible temperature shift from ' + fmtDate(parseKey(shift.first.k)) + ' (above the dashed line). Ovulation may have happened around the day before. This is a pattern in your readings, not a confirmation.'
+    : 'No clear temperature shift found. Spotting one needs readings on at least 9 days in a row, and many normal cycles don\'t show a clear rise.') + (hasOpk ? ' LH+ marks a positive OPK.' : '');
+}
+function bbtHover(e) {
+  const r = e.currentTarget.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * 340;
+  const p = bbtPoints.reduce((a, b) => Math.abs(b.x - px) < Math.abs(a.x - px) ? b : a);
+  document.getElementById('bbt-tip').textContent = fmtDate(parseKey(p.k)) + ' (day ' + p.day + '): ' + p.v + ' °F';
+}
+
+// ══════════════════════════════════════════════
+//  PRINTABLE SUMMARY
+// ══════════════════════════════════════════════
+function buildSummary() {
+  const runs = getPeriodRuns(), gaps = averageableGaps(runs), s = deriveStats(), cur = getCurrentCycle();
+  const val = id => document.getElementById(id).value;
+  const from = (id, derived) => appPrefs.overrides[id] ? 'entered by user' : derived !== 'default' ? derived : 'app default or entered value';
+  const rows = runs.map((r, i) => {
+    const next = runs[i+1], ov = Object.keys(loggedDays).filter(k => loggedDays[k] === 'ovulation' && k > r[0] && (!next || k < next[0])).sort().pop();
+    return [fmtDateFull(parseKey(r[0])), plural(runLength(r), 'day'), next ? plural(daysBetween(parseKey(r[0]), parseKey(next[0])), 'day') : 'In progress', ov ? fmtDate(parseKey(ov)) : '—', skipReason(r) ? 'Atypical: ' + SKIP_REASONS[skipReason(r)] : ''];
+  });
+  const logs = Object.keys(dailyLogs).sort().filter(k => dailyLogs[k].bbt || dailyLogs[k].opk || dailyLogs[k].mucus)
+    .map(k => [fmtDateFull(parseKey(k)), dailyLogs[k].bbt ? dailyLogs[k].bbt + ' °F' : '—', dailyLogs[k].opk || '—', MUCUS_LABELS[dailyLogs[k].mucus] || '—']);
+  const table = (head, body) => '<table><tr>' + head.map(h => '<th>' + h + '</th>').join('') + '</tr>' + body.map(r => '<tr>' + r.map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('') + '</table>';
+  return '<h1>Cycle summary</h1><p>Prepared ' + fmtDateFull(getToday()) + ' with Azalea. Self-reported data; written notes are not included.</p>' +
+    '<h2>Averages</h2><p>Cycle length: ' + esc(val('cycleLen')) + ' days (' + from('cycleLen', s.src.cycle) + ')' + (gaps.length > 1 ? ', logged range ' + Math.min(...gaps) + '–' + Math.max(...gaps) : '') +
+    '<br>Period length: ' + esc(val('periodLen')) + ' days (' + from('periodLen', s.src.period) + ')<br>Luteal phase: ' + esc(val('lutealLen')) + ' days (' + from('lutealLen', s.src.luteal) + ')</p>' +
+    (cur ? '<h2>Current cycle' + (cur.rolled ? ' (estimated)' : '') + '</h2><p>Last period entered: ' + fmtDateFull(getLastPeriodDate()) + '<br>Ovulation (' + (cur.view.ovLogged ? 'logged' : 'estimated') + '): ' + fmtDateFull(cur.view.ov) + '<br>Next period (estimated): ' + fmtDateFull(cur.view.nextPeriod) + '</p>' : '') +
+    '<h2>Logged cycles</h2>' + (rows.length ? table(['Start', 'Period', 'Cycle length', 'Ovulation logged', 'Note'], rows) : '<p>None logged.</p>') +
+    (logs.length ? '<h2>Temperature, ovulation tests and cervical mucus</h2>' + table(['Date', 'BBT', 'OPK', 'Mucus'], logs) : '') +
+    '<p style="margin-top:12pt">This app provides estimates based on average cycle patterns and is not a medical device.</p>';
+}
+function printSummary() {
+  document.getElementById('print-summary').innerHTML = buildSummary();
+  document.body.classList.add('has-summary');
+  window.print();
+}
+// Phones can fire afterprint before the preview is drawn, so tidy up on the next tap.
+window.addEventListener('afterprint', () => document.addEventListener('pointerdown', () => document.body.classList.remove('has-summary'), { once: true }));
+
+// ══════════════════════════════════════════════
+//  WHAT'S NEW — newest first. Keep in step with CHANGELOG.md.
+// ══════════════════════════════════════════════
+const CHANGELOG = [
+  { v: '1.1.0', items: [
+    'If your period is late, the app now says so and tells you when to test, instead of assuming it started.',
+    'Log a new period and Azalea offers to start your new cycle. Reminders now cover the next cycle too.',
+    'New: ovulation test (OPK) results, editing past days, a temperature chart, and a printable summary for your doctor.',
+    'Logging your ovulation day now updates your test date and next period.',
+    'Fixed: dates could be a day early after the autumn clock change.',
+    'Fixed: marking a cycle atypical, or missing a day of your period, could distort your averages.',
+    'Fixed: icons were missing. Text is easier to read, and the app works with keyboards and screen readers.',
+    'Health information was re-checked against current guidance, and the privacy wording about reminders is now accurate.'
+  ] },
+  { v: '1.0.0', items: ['First release: predictions, calendar, history, Learn library, themes, backup, and reminders that arrive when the app is closed.'] }
+];
+function renderWhatsNew() {
+  document.getElementById('changelog').innerHTML = CHANGELOG.map(r => `<h4>Version ${r.v}</h4><ul>${r.items.map(i => '<li>' + i + '</li>').join('')}</ul>`).join('');
+  if (!hadSavedState) appPrefs.lastSeenVersion = APP_VERSION;  // nothing is "new" to a new user
+  const show = appPrefs.lastSeenVersion !== APP_VERSION, el = document.getElementById('whats-new');
+  el.style.display = show ? 'flex' : 'none';
+  el.querySelector('span').textContent = 'Azalea was updated to version ' + APP_VERSION + '.';
+}
+function dismissWhatsNew(open) {
+  appPrefs.lastSeenVersion = APP_VERSION;
+  saveState();
+  renderWhatsNew();
+  if (open) {
+    showSec('settings');
+    document.getElementById('changelog-card').scrollIntoView();
+    document.getElementById('changelog-title').focus({ preventScroll: true });
   }
 }
 
@@ -1868,39 +2416,39 @@ function renderHistory() {
 const learnData = [
   // ── YOUR CYCLE ────────────────────────────────
   {bucket:'cycle',b:'Cycle basics',bc:'b-blue',t:'What is a menstrual cycle?',body:`<p>Your menstrual cycle is your body's monthly process of preparing for a possible pregnancy. Day 1 is the first day of actual bleeding. The number of days from one Day 1 to the next is your cycle length. Typical is 28 days but 21–35 is normal.</p><p>Every cycle has four phases: <strong>menstruation → follicular → ovulation → luteal.</strong></p>`,src:'Sources: ACOG, Mayo Clinic, NHS'},
-  {bucket:'cycle',b:'Cycle basics',bc:'b-blue',t:'What is cycle length and how do I find mine?',body:`<p>Count from Day 1 of one period to the day before the next period starts. <em>Example: March 1 to March 29 = 28-day cycle.</em> Track 2–3 cycles for the most accurate average.</p>`,src:'Sources: ACOG, Cleveland Clinic, NHS'},
+  {bucket:'cycle',b:'Cycle basics',bc:'b-blue',t:'What is cycle length and how do I find mine?',body:`<p>Count from Day 1 of one period to the day before the next period starts. <em>Example: one period starts March 1 and the next starts March 29 = a 28-day cycle.</em> Track 2–3 cycles for the most accurate average.</p>`,src:'Sources: ACOG, Cleveland Clinic, NHS'},
   {bucket:'cycle',b:'Cycle basics',bc:'b-blue',t:'What is the luteal phase — in plain language?',body:`<p>After ovulation, your body enters a waiting phase where progesterone rises to prepare the uterine lining. If no pregnancy occurs, it drops and your period begins. The luteal phase is the most consistent part of your cycle — usually 12–14 days. A phase under 10 days may make implantation harder and is worth discussing with a doctor.</p>`,src:'Sources: ACOG, Cleveland Clinic, Mayo Clinic'},
   {bucket:'cycle',b:'Cycle basics',bc:'b-blue',t:'The four phases, simply explained',body:`<h4>Phase 1 — Menstruation</h4><p>The uterine lining sheds. Cramping is from prostaglandins. Lasts 3–7 days.</p><h4>Phase 2 — Follicular phase</h4><p>A new egg develops. Estrogen rises and rebuilds the lining. This is the variable phase — what makes cycles longer or shorter.</p><h4>Phase 3 — Ovulation</h4><p>The egg is released and is viable for 12–24 hours. Sperm can survive up to 5 days waiting for it.</p><h4>Phase 4 — Luteal phase</h4><p>Progesterone rises to prepare the uterus. If no fertilization, it drops and the cycle resets.</p>`,src:'Sources: ACOG, Mayo Clinic, Cleveland Clinic'},
   {bucket:'cycle',b:'Menstruation',bc:'b-pink',t:'What is a normal period?',body:`<p>Typical period: 3–7 days, 2–6 tablespoons of blood. Color ranges from bright red to dark brown — all normal. Small clots under a quarter in size are common.</p>`,src:'Sources: ACOG, Mayo Clinic, NHS'},
   {bucket:'cycle',b:'Menstruation',bc:'b-pink',t:'Common menstrual symptoms',body:`<ul><li>Cramping (lower abdomen and back)</li><li>Bloating and water retention</li><li>Breast tenderness</li><li>Mood changes, irritability, fatigue</li><li>Headaches or migraines</li><li>Nausea</li><li>Changes in bowel habits</li></ul>`,src:'Sources: Mayo Clinic, Cleveland Clinic, ACOG'},
   {bucket:'cycle',b:'Menstruation',bc:'b-pink',t:'PMS vs PMDD',body:`<p><strong>PMS</strong> affects up to 75% of people — symptoms appear the week before your period and resolve when bleeding starts.</p><p><strong>PMDD</strong> is more severe (3–8% of people) — significant mood disruption that interferes with daily life. A recognized condition that responds to treatment.</p>`,src:'Sources: ACOG, Cleveland Clinic, NIMH'},
-  {bucket:'cycle',b:'Ovulation',bc:'b-green',t:'Signs that you may be ovulating',body:`<ul><li><strong>Cervical mucus:</strong> clear, slippery, stretchy like egg whites at peak fertility</li><li><strong>Mild one-sided pelvic pain</strong> (Mittelschmerz)</li><li><strong>Light spotting</strong></li><li><strong>Increased libido</strong></li><li><strong>Breast tenderness</strong></li><li><strong>Slight BBT rise</strong> (0.4–0.9°F) — confirms ovulation after the fact</li><li><strong>Positive OPK</strong> — detects LH surge 24–36 hours before ovulation</li></ul>`,src:'Sources: NHS, Mayo Clinic, ACOG'},
+  {bucket:'cycle',b:'Ovulation',bc:'b-green',t:'Signs that you may be ovulating',body:`<ul><li><strong>Cervical mucus:</strong> clear, slippery, stretchy like egg whites at peak fertility</li><li><strong>Mild one-sided pelvic pain</strong> (Mittelschmerz)</li><li><strong>Light spotting</strong></li><li><strong>Increased libido</strong></li><li><strong>Breast tenderness</strong></li><li><strong>Slight BBT rise</strong> (often 0.4–1°F) that lasts at least 3 days — suggests ovulation has already happened</li><li><strong>Positive OPK</strong> — detects the LH surge, usually 24–36 hours before ovulation</li></ul>`,src:'Sources: NHS, Mayo Clinic, ACOG'},
   {bucket:'cycle',b:'Ovulation',bc:'b-green',t:'Why calendar estimates are just a starting point',body:`<p>Calendar predictions assume ovulation happens a fixed number of days before your next period. Your actual ovulation day can shift due to stress, illness, travel, or normal variation. Pairing calendar tracking with cervical mucus observation and OPK testing gives much better accuracy.</p>`,src:'Sources: Stanford & Mikolajczyk (Human Reproduction), ACOG'},
 
   // ── TRYING TO CONCEIVE ────────────────────────
   {bucket:'conceive',b:'OPKs',bc:'b-amber',t:'What is an OPK and how does it work?',body:`<p>An OPK is a urine test that detects the LH surge that happens 24–36 hours before ovulation. Positive = test line as dark or darker than the control line. More reliable than calendar estimates alone, especially for irregular cycles.</p>`,src:'Sources: ACOG, FDA, Cleveland Clinic, NHS'},
-  {bucket:'conceive',b:'OPKs',bc:'b-amber',t:'How to use an OPK — step by step',body:`<div class="opk-steps"><div class="opk-step"><div class="opk-num">1</div><p><strong>When to start:</strong> 28-day cycle → day 10 or 11. Longer or irregular → start day 10.</p></div><div class="opk-step"><div class="opk-num">2</div><p><strong>Time of day:</strong> 10am–8pm. Avoid first-morning urine.</p></div><div class="opk-step"><div class="opk-num">3</div><p>Reduce fluids 1–2 hours before testing.</p></div><div class="opk-step"><div class="opk-num">4</div><p><strong>Positive:</strong> test line as dark as or darker than control. Any faint line = negative.</p></div><div class="opk-step"><div class="opk-num">5</div><p><strong>After a positive:</strong> have sex that day and the next. Ovulation is 12–36 hours away.</p></div></div>`,src:'Sources: ACOG, FDA, NHS'},
-  {bucket:'conceive',b:'OPKs',bc:'b-amber',t:'OPK limitations',body:`<ul><li>A positive means a surge, not confirmed ovulation. PCOS can cause surges without egg release.</li><li>Fertility medications with hCG or LH can cause false positives.</li><li>Digital OPKs (Clearblue Advanced) also track estrogen — up to 5 days advance warning.</li><li>OPKs cannot diagnose fertility problems — see a doctor if trying 12+ months (6+ months if over 35).</li></ul>`,src:'Sources: ACOG, NHS, Cleveland Clinic'},
-  {bucket:'conceive',b:'Conception',bc:'b-green',t:'How fertilization works',body:`<p>The egg is viable 12–24 hours after ovulation. Sperm survive up to 5 days — so having sperm waiting before the egg arrives is key. Fertilization happens in the fallopian tube; the fertilized egg implants 5–7 days later.</p>`,src:'Sources: ACOG, Mayo Clinic, Wilcox et al. NEJM 1995'},
-  {bucket:'conceive',b:'Conception',bc:'b-green',t:'When to take a pregnancy test',body:`<p>Tests detect hCG, produced only after implantation. Most tests detect pregnancy reliably from the day of a missed period (14 days after ovulation). Earlier testing risks false negatives. Use first-morning urine for best results.</p>`,src:'Sources: ACOG, NHS, FDA'},
+  {bucket:'conceive',b:'OPKs',bc:'b-amber',t:'How to use an OPK — step by step',body:`<div class="opk-steps"><div class="opk-step"><div class="opk-num">1</div><p><strong>When to start:</strong> 28-day cycle → day 10 or 11. Shorter cycles need an earlier start: about 3–4 days before your estimated ovulation day. If your cycles are irregular, follow the chart in your kit.</p></div><div class="opk-step"><div class="opk-num">2</div><p><strong>Time of day:</strong> follow your kit's instructions, and test at about the same time each day.</p></div><div class="opk-step"><div class="opk-num">3</div><p>Avoid drinking a lot just before testing, because it can dilute the result.</p></div><div class="opk-step"><div class="opk-num">4</div><p><strong>Positive:</strong> test line as dark as or darker than control. Any faint line = negative.</p></div><div class="opk-step"><div class="opk-num">5</div><p><strong>After a positive:</strong> have sex that day and the next. Ovulation usually follows within about 24–36 hours.</p></div></div>`,src:'Sources: FDA, Cleveland Clinic, Mayo Clinic, ASRM'},
+  {bucket:'conceive',b:'OPKs',bc:'b-amber',t:'OPK limitations',body:`<ul><li>A positive means a surge, not confirmed ovulation. PCOS can cause surges without egg release.</li><li>Fertility medications with hCG or LH can cause false positives.</li><li>Digital OPKs (Clearblue Advanced) also track estrogen — up to 5 days advance warning.</li><li>OPKs cannot diagnose fertility problems — see a doctor if trying for 12+ months, or 6+ months if you are 35 or older. Go sooner if you are over 40 or your periods are irregular or absent.</li></ul>`,src:'Sources: ACOG, ASRM, NICHD, NHS, Cleveland Clinic'},
+  {bucket:'conceive',b:'Conception',bc:'b-green',t:'How fertilization works',body:`<p>The egg is viable 12–24 hours after ovulation. Sperm survive up to 5 days — so having sperm waiting before the egg arrives is key. Fertilization happens in the fallopian tube; the fertilized egg implants about 6–12 days after ovulation, most often on days 8–10.</p>`,src:'Sources: ACOG, Mayo Clinic, Wilcox et al. NEJM 1995 and 1999'},
+  {bucket:'conceive',b:'Conception',bc:'b-green',t:'When to take a pregnancy test',body:`<p>Tests detect hCG, produced only after implantation. Most tests detect pregnancy reliably from the day of a missed period (14 days after ovulation). Earlier testing risks false negatives. Many tests work at any time of day; first-morning urine can help if you test early. If the result is negative and your period still hasn't come, test again in a few days.</p>`,src:'Sources: ACOG, NHS, FDA'},
   {bucket:'conceive',b:'Timing',bc:'b-gray',t:'Optimizing timing',body:`<p>Highest pregnancy rates: sex on ovulation day and the two days before. Every 1–2 days throughout the fertile window is ideal. No need to abstain to "save up" sperm in men with normal fertility.</p>`,src:'Sources: Wilcox et al. NEJM 1995, ACOG, NHS'},
-  {bucket:'conceive',b:'Timing',bc:'b-gray',t:'Lubricants and sperm',body:`<p>Most lubricants — including saliva — can reduce sperm motility by 60–100%. Use only fertility-friendly products (Pre-Seed, Conceive Plus, canola oil) if lubrication is needed.</p>`,src:'Sources: Fertil Steril journal, ACOG, Cleveland Clinic'},
+  {bucket:'conceive',b:'Timing',bc:'b-gray',t:'Lubricants and sperm',body:`<p>Most lubricants — including saliva — slow sperm in laboratory tests. Studies of couples trying to conceive have not found that lubricant users take longer. If you want to be cautious, choose a product labelled fertility-friendly.</p>`,src:'Sources: ASRM committee opinion (Fertil Steril 2022), Cleveland Clinic'},
 
   // ── DIET & LIFESTYLE ──────────────────────────
-  {bucket:'lifestyle',b:'Diet',bc:'b-green',t:'Foods that support female fertility',body:`<ul><li><strong>Folate-rich:</strong> leafy greens, legumes, fortified grains</li><li><strong>Full-fat dairy:</strong> associated with improved ovulatory function</li><li><strong>Antioxidants:</strong> berries, citrus, dark chocolate, nuts</li><li><strong>Plant-based iron:</strong> lentils, spinach, tofu — absorb with vitamin C</li><li><strong>Complex carbohydrates:</strong> oats, quinoa, sweet potato</li><li><strong>Healthy fats:</strong> avocado, olive oil, fatty fish</li><li><strong>Limit:</strong> trans fats, caffeine over 200mg/day, alcohol</li></ul>`,src:'Sources: Chavarro et al. (Harvard), ACOG, NHS'},
-  {bucket:'lifestyle',b:'Diet',bc:'b-green',t:'The fertility diet pattern',body:`<p>Harvard Nurses' Health Study: plant protein, full-fat dairy, low glycemic carbohydrates, iron, multivitamins, omega-3s linked to lower ovulatory infertility. The Mediterranean diet also shows consistent benefits.</p>`,src:'Sources: Chavarro et al. (Obstet Gynecol), NHS, Human Reproduction'},
-  {bucket:'lifestyle',b:'Supplements',bc:'b-pink',t:'Key supplements for women',body:`<ul><li><strong>Folic acid / folate:</strong> 400–800 mcg/day. Start 1–3 months before trying.</li><li><strong>Vitamin D:</strong> 1,000–2,000 IU/day</li><li><strong>CoQ10:</strong> 200–600 mg/day — egg quality, especially over 35</li><li><strong>Inositol:</strong> evidence for PCOS</li><li><strong>Omega-3 (DHA/EPA)</strong></li><li><strong>Iron:</strong> check levels first</li><li><strong>Prenatal multivitamin:</strong> start before conception</li></ul>`,src:'Sources: ACOG, Cleveland Clinic, NHS'},
+  {bucket:'lifestyle',b:'Diet',bc:'b-green',t:'Foods that support female fertility',body:`<ul><li><strong>Folate-rich:</strong> leafy greens, legumes, fortified grains</li><li><strong>Full-fat dairy:</strong> linked to better ovulation in some studies, but results are inconsistent</li><li><strong>Antioxidants:</strong> berries, citrus, dark chocolate, nuts</li><li><strong>Plant-based iron:</strong> lentils, spinach, tofu — absorb with vitamin C</li><li><strong>Complex carbohydrates:</strong> oats, quinoa, sweet potato</li><li><strong>Healthy fats:</strong> avocado, olive oil, fatty fish</li><li><strong>Limit:</strong> trans fats, caffeine over 200mg/day, alcohol</li></ul>`,src:'Sources: Chavarro et al. (Harvard), ASRM, ACOG, NHS'},
+  {bucket:'lifestyle',b:'Diet',bc:'b-green',t:'The fertility diet pattern',body:`<p>Harvard Nurses' Health Study: plant protein, full-fat dairy, low glycemic carbohydrates, iron, multivitamins, omega-3s linked to lower ovulatory infertility. A Mediterranean-style diet is linked to better fertility in some studies. These studies show links, not proof that a food causes pregnancy.</p>`,src:'Sources: Chavarro et al. (Obstet Gynecol), ASRM, NHS, Human Reproduction'},
+  {bucket:'lifestyle',b:'Supplements',bc:'b-pink',t:'Key supplements for women',body:`<ul><li><strong>Folic acid / folate:</strong> 400–800 mcg/day. Start 1–3 months before trying. Some people need a higher prescribed dose, for example after a pregnancy affected by a neural tube defect, so ask your doctor.</li><li><strong>Vitamin D:</strong> the NHS suggests 10 mcg (400 IU) a day, especially in autumn and winter</li><li><strong>CoQ10:</strong> evidence is mixed and mostly from IVF patients</li><li><strong>Inositol:</strong> studied for PCOS; ask your doctor first</li><li><strong>Omega-3 (DHA/EPA)</strong></li><li><strong>Iron:</strong> check levels first</li><li><strong>Prenatal multivitamin:</strong> start before conception</li><li><strong>Avoid high-dose vitamin A (retinol)</strong> and cod liver oil, which can harm a developing baby</li></ul>`,src:'Sources: ACOG, Cleveland Clinic, NHS'},
   {bucket:'lifestyle',b:'Exercise',bc:'b-blue',t:'Exercise and weight',body:`<p>Moderate exercise (150 min/week) supports hormonal health. Both under- and overweight BMI can disrupt ovulation. Excessive high-intensity training combined with low calorie intake can suppress ovulation entirely.</p>`,src:'Sources: ACOG, Mayo Clinic, Fertility and Sterility'},
-  {bucket:'lifestyle',b:'Avoid',bc:'b-amber',t:'What to avoid',body:`<ul><li><strong>Smoking:</strong> accelerates ovarian aging, damages sperm DNA</li><li><strong>Alcohol:</strong> no safe level in conception window</li><li><strong>Caffeine:</strong> under 200 mg/day</li><li><strong>Environmental toxins:</strong> BPA, pesticides, phthalates</li><li><strong>Heat (men):</strong> hot tubs, saunas, tight underwear</li><li><strong>Cannabis:</strong> negative effects on both sperm and ovulation</li></ul>`,src:'Sources: ACOG, WHO, NHS'},
+  {bucket:'lifestyle',b:'Avoid',bc:'b-amber',t:'What to avoid',body:`<ul><li><strong>Smoking:</strong> accelerates ovarian aging, damages sperm DNA</li><li><strong>Alcohol:</strong> no safe level in conception window</li><li><strong>Caffeine:</strong> under 200 mg/day</li><li><strong>Environmental toxins:</strong> BPA, pesticides, phthalates</li><li><strong>Heat (men):</strong> hot tubs, saunas, tight underwear</li><li><strong>Cannabis:</strong> linked to lower sperm counts; best avoided while trying and in pregnancy</li></ul>`,src:'Sources: ACOG, ASRM, WHO, NHS'},
   {bucket:'lifestyle',b:'Sleep & stress',bc:'b-purple',t:'Stress and sleep',body:`<p>Chronic stress can disrupt ovulation-regulating hormones. Disrupted sleep affects LH and FSH secretion. Aim for 7–9 consistent hours per night.</p>`,src:'Sources: Mayo Clinic, Cleveland Clinic, Human Reproduction'},
 
   // ── MALE FERTILITY ────────────────────────────
-  {bucket:'male',b:'Male fertility',bc:'b-amber',t:'Sperm health basics',body:`<p>Sperm take 72–90 days to mature — lifestyle changes today affect quality in 2–3 months. Semen analysis evaluates count (≥16M/mL), motility (≥42%), and morphology (≥4%).</p>`,src:'Sources: WHO 6th edition, Cleveland Clinic, AUA'},
-  {bucket:'male',b:'Male fertility',bc:'b-amber',t:'Factors affecting male fertility',body:`<ul><li>Age: DNA fragmentation increases after 35–40</li><li>Varicocele: enlarged scrotal veins — most treatable cause of male infertility</li><li>Obesity, anabolic steroids, some medications</li><li>STIs and reproductive tract infections</li></ul>`,src:'Sources: AUA, Cleveland Clinic, WHO'},
-  {bucket:'male',b:'Supplements',bc:'b-pink',t:'Key supplements for men',body:`<ul><li><strong>Zinc:</strong> 11 mg/day</li><li><strong>CoQ10:</strong> 200–300 mg/day</li><li><strong>Selenium, Vitamin C + E</strong></li><li><strong>Folate + Zinc</strong> combined</li><li><strong>L-carnitine, Lycopene</strong></li></ul>`,src:'Sources: WHO, Cleveland Clinic, Andrology journal'},
+  {bucket:'male',b:'Male fertility',bc:'b-amber',t:'Sperm health basics',body:`<p>Sperm take 72–90 days to mature — lifestyle changes today affect quality in 2–3 months. Semen analysis evaluates count (≥16M/mL), motility (≥42%), and morphology (≥4%). These are reference values, not a diagnosis.</p>`,src:'Sources: WHO 6th edition, Cleveland Clinic, AUA'},
+  {bucket:'male',b:'Male fertility',bc:'b-amber',t:'Factors affecting male fertility',body:`<ul><li>Age: DNA fragmentation increases after 35–40</li><li>Varicocele: enlarged scrotal veins — a common finding in male infertility that can often be treated</li><li>Obesity, anabolic steroids, some medications</li><li>STIs and reproductive tract infections</li></ul>`,src:'Sources: AUA, Cleveland Clinic, WHO'},
+  {bucket:'male',b:'Supplements',bc:'b-pink',t:'Supplements for men: what the evidence says',body:`<p>Zinc, folate, CoQ10, selenium, vitamins C and E, L-carnitine and lycopene are widely sold for male fertility, but the benefit is unproven. A large trial of folic acid plus zinc found no improvement in sperm quality or births. Specialist guidelines describe supplements as being of questionable value. A balanced diet, not smoking and a healthy weight matter more. Ask a doctor before starting supplements.</p>`,src:'Sources: AUA/ASRM male infertility guideline, FAZST trial (JAMA 2020)'},
 
   // ── EARLY PREGNANCY ───────────────────────────
-  {bucket:'pregnancy',b:'Early pregnancy',bc:'b-purple',t:'Common early pregnancy signs',body:`<ul><li>Missed period</li><li>Implantation bleeding — light spotting 6–12 days after conception</li><li>Breast tenderness, darkened areolas</li><li>Nausea (2–8 weeks after conception)</li><li>Fatigue, frequent urination</li><li>Food aversions or cravings</li><li>Heightened sense of smell</li><li>Mild cramping or bloating</li></ul><p style="margin-top:7px">These overlap with PMS. A test is the only reliable confirmation.</p>`,src:'Sources: Mayo Clinic, Cleveland Clinic, ACOG'},
+  {bucket:'pregnancy',b:'Early pregnancy',bc:'b-purple',t:'Common early pregnancy signs',body:`<ul><li>Missed period</li><li>Implantation bleeding — light spotting about 6–12 days after ovulation</li><li>Breast tenderness, darkened areolas</li><li>Nausea (2–8 weeks after conception)</li><li>Fatigue, frequent urination</li><li>Food aversions or cravings</li><li>Heightened sense of smell</li><li>Mild cramping or bloating</li></ul><p style="margin-top:7px">These overlap with PMS. A test is the only reliable confirmation.</p>`,src:'Sources: Mayo Clinic, Cleveland Clinic, ACOG'},
   {bucket:'pregnancy',b:'Early pregnancy',bc:'b-purple',t:'Implantation vs period cramping',body:`<p>Implantation: mild twinge or pulling sensation 6–12 days after ovulation, possibly with light pink/brown spotting lasting 1–2 days. Period cramps build in intensity alongside increasing flow. If unsure, wait a few days and test.</p>`,src:'Sources: Cleveland Clinic, NHS, ACOG'},
 ];
 
@@ -1909,13 +2457,13 @@ let currentBucket = 'all';
 function buildLearnAcc(data) {
   return data.map((item, i) => `
     <div class="accordion" data-bucket="${item.bucket}" data-idx="${i}">
-      <div class="acc-hdr" onclick="toggleAcc(this)">
-        <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:0">
+      <button type="button" class="acc-hdr" aria-expanded="false" onclick="toggleAcc(this)">
+        <span style="display:flex;align-items:center;gap:8px;flex:1;min-width:0">
           <span class="badge ${item.bc}">${item.b}</span>
           <span style="flex:1">${item.t}</span>
-        </div>
+        </span>
         <i class="ti ti-chevron-down chevron" style="margin-left:7px;flex-shrink:0"></i>
-      </div>
+      </button>
       <div class="acc-body">
         ${item.body}
         <p class="source-note">${item.src}</p>
@@ -1927,7 +2475,7 @@ document.getElementById('learn-content').innerHTML = buildLearnAcc(learnData);
 filterLearn();
 
 function toggleAcc(el) {
-  el.nextElementSibling.classList.toggle('open');
+  el.setAttribute('aria-expanded', el.nextElementSibling.classList.toggle('open'));
   el.querySelector('.chevron').classList.toggle('open');
 }
 
@@ -1945,7 +2493,7 @@ function filterLearn() {
     const idx = parseInt(a.dataset.idx, 10);
     const item = learnData[idx];
     const bucketOk = currentBucket === 'all' || a.dataset.bucket === currentBucket;
-    const haystack = (item.t + ' ' + item.b + ' ' + item.body).toLowerCase();
+    const haystack = (item.t + ' ' + item.b + ' ' + item.body.replace(/<[^>]*>/g, ' ') + ' ' + item.src).toLowerCase();
     const searchOk = !q || haystack.indexOf(q) !== -1;
     const ok = bucketOk && searchOk;
     a.style.display = ok ? '' : 'none';
@@ -1967,7 +2515,11 @@ function csvEscape(v) {
   return s;
 }
 
-function parseCsv(text) {
+// Spreadsheets run cells that begin with these characters as formulas.
+function csvNote(s)   { return /^[=+\-@']/.test(s || '') ? "'" + s : s; }
+function csvUnnote(s) { return /^'[=+\-@']/.test(s) ? s.slice(1) : s; }
+
+function parseCsv(text, sep = ',') {
   const rows = [];
   let cur = [], field = '', inQ = false;
   for (let i = 0; i < text.length; i++) {
@@ -1979,11 +2531,12 @@ function parseCsv(text) {
       } else field += ch;
     } else {
       if (ch === '"') inQ = true;
-      else if (ch === ',')  { cur.push(field); field = ''; }
+      else if (ch === sep)  { cur.push(field); field = ''; }
       else if (ch === '\n') { cur.push(field); rows.push(cur); cur = []; field = ''; }
       else if (ch !== '\r') field += ch;
     }
   }
+  if (inQ) throw new Error('a quoted note is not closed, so the file looks incomplete.');
   if (field.length || cur.length) { cur.push(field); rows.push(cur); }
   return rows;
 }
@@ -2003,10 +2556,10 @@ function exportCSV() {
   lines.push('');
 
   lines.push('[DAILY_LOGS]');
-  lines.push('date,mucus,bbt,energy,notes');
+  lines.push('date,mucus,bbt,energy,notes,opk');  // new columns go last so older versions can still read this
   Object.keys(dailyLogs).sort().forEach(k => {
     const d = dailyLogs[k] || {};
-    lines.push([k, d.mucus, d.bbt, d.energy, d.notes].map(csvEscape).join(','));
+    lines.push([k, d.mucus, d.bbt, d.energy, csvNote(d.notes), d.opk].map(csvEscape).join(','));
   });
   lines.push('');
 
@@ -2029,6 +2582,14 @@ function exportCSV() {
   Object.keys(notifPrefs).forEach(k => {
     lines.push(k + ',' + csvEscape(notifPrefs[k]));
   });
+
+  lines.push('');
+
+  lines.push('[PREFERENCES]');
+  lines.push('key,value');
+  lines.push('theme,' + csvEscape(appPrefs.theme));
+  lines.push('landingTab,' + csvEscape(appPrefs.landingTab));
+  Object.keys(LIMITS).forEach(k => lines.push('manual_' + k + ',' + !!appPrefs.overrides[k]));
 
   const csv = lines.join('\n');
   const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });
@@ -2054,29 +2615,45 @@ function onImportFile(ev) {
   ev.target.value = '';
 }
 
+// Spreadsheet apps rewrite 2026-12-01 as 12/1/2026 or 01/12/2026. Work out which
+// from the whole file; returns null if there is no way to tell.
+function dateReader(rows) {
+  const slashed = rows.map(r => /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec((r[0] || '').trim())).filter(Boolean);
+  const dayFirst = slashed.some(m => +m[1] > 12), monthFirst = slashed.some(m => +m[2] > 12);
+  if (slashed.length && dayFirst === monthFirst) return null;
+  return s => {
+    const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(s || '').trim());
+    const iso = m ? m[3] + '-' + (dayFirst ? m[2] : m[1]).padStart(2, '0') + '-' + (dayFirst ? m[1] : m[2]).padStart(2, '0') : String(s || '').trim();
+    return parseInputDate(iso) ? iso : null;
+  };
+}
+
 function importCSV(text) {
-  const rows = parseCsv(text);
-  const parsed = { cycleDays: {}, dailyLogs: {}, skipped: {}, inputs: {}, notif: {} };
-  let section = null, headerRead = false;
+  text = text.replace(/^\uFEFF/, '');
+  const rows = parseCsv(text, /^\s*"?(date|key|cycle_start)"?;/m.test(text) ? ';' : ',');
+  const readDate = dateReader(rows);
+  if (!readDate) { alert('Nothing was imported. The dates in this file could be read two ways (month first or day first). Please use the original file that Azalea exported.'); return; }
+  const parsed = { cycleDays: {}, dailyLogs: {}, skipped: {}, inputs: {}, notif: {}, prefs: {} };
+  let section = null, unreadable = 0;
   // Whitelist mucus + energy values that round-trip cleanly with the UI.
   const VALID_MUCUS  = new Set(['dry','sticky','creamy','eggwhite']);
   const VALID_ENERGY = new Set(['high','medium','low','mood-up','mood-down']);
-  const isDateKey = k => typeof k === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(k) && !!parseInputDate(k);
 
   for (const row of rows) {
     const first = (row[0] || '').trim();
-    if (row.length === 0 || (row.length === 1 && first === '')) { headerRead = false; continue; }
+    if (row.every(c => !c.trim())) continue;
     if (first.startsWith('#')) continue;
     if (first.startsWith('[') && first.endsWith(']')) {
       section = first.slice(1, -1).toUpperCase();
-      headerRead = false;
       continue;
     }
-    if (!headerRead) { headerRead = true; continue; }
+    if (first === 'date' || first === 'key' || first === 'cycle_start') continue;  // header row
+    const date = readDate(row[0]);
+    if (!date && ['CYCLE_DAYS','DAILY_LOGS','SKIPPED_CYCLES'].includes(section)) { unreadable++; continue; }
 
-    if (section === 'CYCLE_DAYS' && isDateKey(row[0]) && (row[1] === 'period' || row[1] === 'ovulation')) {
-      parsed.cycleDays[row[0]] = row[1];
-    } else if (section === 'DAILY_LOGS' && isDateKey(row[0])) {
+    if (section === 'CYCLE_DAYS' && (row[1] === 'period' || row[1] === 'ovulation')) {
+      parsed.cycleDays[date] = row[1];
+    } else if (section === 'DAILY_LOGS') {
       const e = {};
       if (row[1] && VALID_MUCUS.has(row[1])) e.mucus = row[1];
       if (row[2]) {
@@ -2088,15 +2665,22 @@ function importCSV(text) {
         }
       }
       if (row[3] && VALID_ENERGY.has(row[3])) e.energy = row[3];
-      if (row[4]) e.notes = String(row[4]).slice(0, 2000);
-      if (Object.keys(e).length) parsed.dailyLogs[row[0]] = e;
-    } else if (section === 'SKIPPED_CYCLES' && isDateKey(row[0]) && row[1]) {
-      parsed.skipped[row[0]] = String(row[1]).slice(0, 100);
+      if (row[4]) e.notes = csvUnnote(String(row[4])).slice(0, 2000);
+      if (row[5] === 'positive' || row[5] === 'negative') e.opk = row[5];
+      if (Object.keys(e).length) parsed.dailyLogs[date] = e;
+    } else if (section === 'SKIPPED_CYCLES' && row[1]) {
+      parsed.skipped[date] = SKIP_REASONS[row[1]] ? row[1] : 'other';
     } else if (section === 'INPUTS' && row[0]) {
       parsed.inputs[row[0]] = row[1] || '';
     } else if (section === 'NOTIFICATIONS' && row[0]) {
       parsed.notif[row[0]] = row[1] || '';
+    } else if (section === 'PREFERENCES' && row[0]) {
+      parsed.prefs[row[0]] = (row[1] || '').trim();
     }
+  }
+  if (Object.values(parsed).every(o => !Object.keys(o).length)) {
+    alert('Nothing was imported. This doesn\'t look like a file exported from Azalea.');
+    return;
   }
 
   const summary =
@@ -2104,7 +2688,8 @@ function importCSV(text) {
     '• ' + Object.keys(parsed.cycleDays).length + ' cycle days\n' +
     '• ' + Object.keys(parsed.dailyLogs).length + ' daily logs\n' +
     '• ' + Object.keys(parsed.skipped).length + ' skipped cycles\n' +
-    '• inputs and notification preferences\n\n' +
+    '• inputs and preferences\n' +
+    (unreadable ? '• ' + unreadable + ' rows have dates that could not be read and will be left out\n' : '') + '\n' +
     'Existing entries with the same date will be overwritten. Continue?';
   if (!confirm(summary)) return;
 
@@ -2112,7 +2697,8 @@ function importCSV(text) {
   Object.assign(dailyLogs,     parsed.dailyLogs);
   Object.assign(skippedCycles, parsed.skipped);
 
-  if (parsed.inputs.lastPeriod) document.getElementById('lastPeriod').value = parsed.inputs.lastPeriod;
+  const lpIn = readDate(parsed.inputs.lastPeriod);
+  if (lpIn) { document.getElementById('lastPeriod').value = lpIn; hasCalculated = true; }
   if (parsed.inputs.cycleLen)   document.getElementById('cycleLen').value   = parsed.inputs.cycleLen;
   if (parsed.inputs.periodLen)  document.getElementById('periodLen').value  = parsed.inputs.periodLen;
   if (parsed.inputs.lutealLen)  document.getElementById('lutealLen').value  = parsed.inputs.lutealLen;
@@ -2132,26 +2718,20 @@ function importCSV(text) {
 
   // Validate and clamp inputs after import so a malformed file can't poison
   // the cycle math.
-  const lpEl = document.getElementById('lastPeriod');
-  if (lpEl.value && !parseInputDate(lpEl.value)) lpEl.value = '';
-  const clEl = document.getElementById('cycleLen');
-  const plEl = document.getElementById('periodLen');
-  const llEl = document.getElementById('lutealLen');
-  const clamp = (el, lo, hi, def) => {
-    const n = parseInt(el.value, 10);
+  Object.keys(LIMITS).forEach(id => {
+    const el = document.getElementById(id), n = parseInt(el.value, 10), [lo, hi, def] = LIMITS[id];
     el.value = Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : def;
-  };
-  clamp(clEl, 21, 40, 28);
-  clamp(plEl, 2,  10, 5);
-  clamp(llEl, 8,  20, 14);
+    if (parsed.prefs['manual_' + id]) appPrefs.overrides[id] = parsed.prefs['manual_' + id].toLowerCase() === 'true';
+  });
+  if (['auto','light','dark','lavender','sage'].includes(parsed.prefs.theme)) appPrefs.theme = parsed.prefs.theme;
+  if (TABS.includes(parsed.prefs.landingTab)) appPrefs.landingTab = parsed.prefs.landingTab;
 
-  saveState();
-  recalcFromInputs();
-  renderCalendar();
-  renderHistory();
+  applyTheme(appPrefs.theme);
+  renderAppPrefsUI();
   renderNotifUI();
-  if (hasCalculated) updateBanner();
-  if (notifPrefs.enabled && hasCalculated) scheduleAllNotifications();
+  loadLogForm(logDate);
+  refreshAll();
+  if (!saveState()) return;
   alert('Import complete.');
 }
 
@@ -2222,18 +2802,27 @@ async function syncSchedulesWithServer() {
   let sub;
   try { sub = await getPushSubscription(); }
   catch (e) { console.warn('push subscribe failed', e); return; }
-  const schedules = computeSchedules();
+  // Skip the request when the server already has exactly this. Re-send at least
+  // daily so its copy doesn't expire.
+  const body = JSON.stringify({ subscription: subscriptionToJson(sub), schedules: computeSchedules() });
+  try {
+    const last = JSON.parse(localStorage.getItem(PUSH_SYNC_KEY) || 'null');
+    if (last && last.body === body && Date.now() - last.at < 20 * 3600000) return;
+  } catch (e) {}
   try {
     const resp = await fetch(PUSH_SERVER_URL + '/subscribe', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ subscription: subscriptionToJson(sub), schedules }),
+      body,
+      keepalive: true,
     });
     if (!resp.ok) console.warn('sync /subscribe failed', resp.status);
+    else try { localStorage.setItem(PUSH_SYNC_KEY, JSON.stringify({ body, at: Date.now() })); } catch (e) {}
   } catch (e) { console.warn('sync /subscribe network error', e); }
 }
 
 async function unsubscribeFromServer() {
+  try { localStorage.removeItem(PUSH_SYNC_KEY); } catch (e) {}
   if (!pushSupported()) return;
   try {
     const reg = await navigator.serviceWorker.ready;
@@ -2255,9 +2844,6 @@ async function unsubscribeFromServer() {
 // and notification prefs. Shared by both cloud push and the page-bound
 // fallback path.
 function computeSchedules() {
-  if (!hasCalculated) return [];
-  const c = getCycleData();
-  if (!c) return [];
   const today = getToday();
   const at = (date, time) => {
     const [h, m] = (time || '08:00').split(':').map(Number);
@@ -2266,22 +2852,29 @@ function computeSchedules() {
                     Number.isFinite(m) ? m : 0, 0, 0).getTime();
   };
   const items = [];
-  if (notifPrefs.fertileStart)
-    items.push({ tag: 'fertile-start', t: at(c.fwStart, '08:00'),
-      title: 'Your fertile window is open',
-      body: 'Today through ovulation are your best days to try.' });
-  if (notifPrefs.ovulation)
-    items.push({ tag: 'ovulation', t: at(c.ov, '08:00'),
-      title: 'Estimated ovulation day',
-      body: 'Highest fertility today. Consider an OPK to confirm.' });
-  if (notifPrefs.testDate)
-    items.push({ tag: 'test-date', t: at(c.testDate, '07:00'),
-      title: 'You can take a pregnancy test',
-      body: 'hCG should be detectable now. First-morning urine is most accurate.' });
-  if (notifPrefs.periodSoon)
-    items.push({ tag: 'period-soon', t: at(addDays(c.nextPeriod, -1), '08:00'),
-      title: 'Period expected tomorrow',
-      body: 'Your next period is estimated for ' + fmtDate(c.nextPeriod) + '.' });
+  // This cycle and the next one. No further: if someone becomes pregnant or stops
+  // using the app, fertility reminders shouldn't keep arriving for months.
+  const cur = hasCalculated ? getCurrentCycle() : null;
+  const cycles = cur ? [cur.view, cycleFrom(cur.view.nextPeriod)] : [];
+  cycles.forEach((c, i) => {
+    const id = '-' + dKey(c.lp), est = i || cur.rolled ? ' This assumes your period came when predicted.' : '';
+    if (notifPrefs.fertileStart)
+      items.push({ tag: 'fertile-start' + id, t: at(c.fwStart, '08:00'),
+        title: 'Your estimated fertile window is open',
+        body: 'Today through ovulation are your best days to try.' + est });
+    if (notifPrefs.ovulation && !c.ovLogged)
+      items.push({ tag: 'ovulation' + id, t: at(c.ov, '08:00'),
+        title: 'Estimated ovulation day',
+        body: 'Usually the last fertile day of the cycle. An OPK can help you check the timing.' + est });
+    if (notifPrefs.testDate)
+      items.push({ tag: 'test-date' + id, t: at(c.testDate, '07:00'),
+        title: 'You can take a pregnancy test',
+        body: "If your period hasn't started, a test may be able to detect pregnancy from today." + est });
+    if (notifPrefs.periodSoon)
+      items.push({ tag: 'period-soon' + id, t: at(addDays(c.nextPeriod, -1), '08:00'),
+        title: 'Period expected tomorrow',
+        body: 'Your next period is estimated for ' + fmtDate(c.nextPeriod) + '.' + est });
+  });
   // Daily reminders — 30 days forward; cloud push handles long horizons fine.
   if (notifPrefs.dailyLog) {
     for (let i = 0; i < 30; i++) {
@@ -2328,15 +2921,13 @@ async function toggleMainNotif() {
     notifPrefs.enabled = true;
     saveState();
     renderNotifUI();
-    // Subscribe to cloud push immediately, even before the user calculates,
-    // so the subscription endpoint is registered. Schedule list will start
-    // empty and be populated as soon as they compute their cycle.
-    if (pushSupported()) {
-      try { await syncSchedulesWithServer(); } catch (e) {}
-    }
-    if (hasCalculated) scheduleAllNotifications();
+    scheduleAllNotifications(true);
   } else {
     notifPrefs.enabled = false;
+    // Let any sync already under way finish first, or it could re-create the
+    // server record straight after we delete it.
+    clearTimeout(scheduleTimer);
+    await _scheduleInFlight;
     await cancelAllNotifications();
     await unsubscribeFromServer();
     saveState();
@@ -2348,17 +2939,18 @@ function toggleNotifPref(key, btn) {
   notifPrefs[key] = !notifPrefs[key];
   btn.classList.toggle('on', notifPrefs[key]);
   saveState();
-  if (notifPrefs.enabled && hasCalculated) scheduleAllNotifications();
+  scheduleAllNotifications();
 }
 
 function setNotifTime(key, val) {
   notifPrefs[key] = val;
   saveState();
-  if (notifPrefs.enabled && hasCalculated) scheduleAllNotifications();
+  scheduleAllNotifications();
 }
 
 function renderNotifUI() {
   document.getElementById('tog-notif-main').classList.toggle('on', notifPrefs.enabled);
+  syncAria();
   document.getElementById('notif-options').style.display = notifPrefs.enabled ? 'block' : 'none';
 
   ['fertileStart','ovulation','testDate','periodSoon','dailyLog','bbt'].forEach(k => {
@@ -2404,16 +2996,20 @@ async function cancelAllNotifications() {
 // toggles or multiple calculate() calls can interleave cancelAllNotifications
 // with scheduleOne, leaving duplicate notifications scheduled.
 let _scheduleInFlight = Promise.resolve();
-function scheduleAllNotifications() {
+// Waits briefly so a burst of calendar taps becomes one update.
+let scheduleTimer = null;
+function scheduleAllNotifications(now) {
+  clearTimeout(scheduleTimer);
+  scheduleTimer = null;
+  if (!notifPrefs.enabled) return;
+  if (!now) { scheduleTimer = setTimeout(() => scheduleAllNotifications(true), 1500); return; }
   _scheduleInFlight = _scheduleInFlight
-    .catch(() => {})  // never let an earlier failure block the next call
     .then(() => _scheduleAllNotifications())
     .catch(e => { console.warn('scheduleAllNotifications failed', e); });
-  return _scheduleInFlight;
 }
 
 async function _scheduleAllNotifications() {
-  if (!notifPrefs.enabled || !hasCalculated) return;
+  if (!notifPrefs.enabled) return;
   if (!notifSupported() || Notification.permission !== 'granted') return;
   await cancelAllNotifications();
 
@@ -2505,44 +3101,46 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 // ══════════════════════════════════════════════
 //  INIT RENDER
 // ══════════════════════════════════════════════
-applyTheme(appPrefs.theme);
-renderAppPrefsUI();
-renderCalendar();
-renderHistory();
-renderNotifUI();
-refreshInstallUI();
-restoreTodayDailyLog();
-
-// If we already have a saved cycle, restore the calculated state so the
-// banner and predictions show immediately on reopening the app.
-if (hasCalculated) {
-  const c = getCycleData();
-  if (c) {
-    document.getElementById('r-ov').textContent   = fmtDate(c.ov);
-    document.getElementById('r-fw').textContent   = fmtDate(c.fwStart);
-    document.getElementById('r-test').textContent = fmtDate(c.testDate);
-    document.getElementById('phase-timeline').innerHTML = `
-      <div class="phase-bar ph-period"><i class="ti ti-droplet"></i><div><strong>Menstruation</strong> — ${fmtDate(c.lp)} to ${fmtDate(addDays(c.lp,c.pl-1))}</div></div>
-      <div class="phase-bar ph-follicular"><i class="ti ti-arrow-up"></i><div><strong>Follicular phase</strong> — ${fmtDate(addDays(c.lp,c.pl))} to ${fmtDate(addDays(c.fwStart,-1))}</div></div>
-      <div class="phase-bar ph-fertile"><i class="ti ti-star"></i><div><strong>Fertile window</strong> — ${fmtDate(c.fwStart)} to ${fmtDate(c.fwEnd)} <em>(best days to try)</em></div></div>
-      <div class="phase-bar ph-ovulation"><i class="ti ti-circle-dot"></i><div><strong>Ovulation day</strong> — ${fmtDate(c.ov)}</div></div>
-      <div class="phase-bar ph-luteal"><i class="ti ti-moon"></i><div><strong>Luteal phase</strong> — ${fmtDate(addDays(c.ov,1))} to ${fmtDate(addDays(c.nextPeriod,-1))}</div></div>
-      <div class="phase-bar ph-test"><i class="ti ti-test-pipe"></i><div><strong>Earliest pregnancy test</strong> — ${fmtDate(c.testDate)}</div></div>
-    `;
-    document.getElementById('results').style.display = 'block';
-    recalcFromInputs();
-    updateBanner();
-    const lpDate = getLastPeriodDate();
-    if (lpDate && skippedCycles[dKey(lpDate)]) {
-      document.getElementById('skipped-indicator').style.display = 'block';
-    }
-    if (notifPrefs.enabled) scheduleAllNotifications();
-  } else {
-    // Saved hasCalculated but lastPeriod is now blank/invalid — fall back
-    // to the pristine state so the user can re-enter inputs.
-    hasCalculated = false;
-  }
+function renderEverything() {
+  document.getElementById('lastPeriod').max = dKey(getToday());
+  applyTheme(appPrefs.theme);
+  renderAppPrefsUI();
+  renderNotifUI();
+  renderWhatsNew();
+  if (!logDirty) loadLogForm(logDate);
+  refreshAll();
 }
+refreshInstallUI();
+renderEverything();
+
+// The app can stay open for days. When it comes back on a new day, move the
+// dates forward; a half-written log stays attached to the day it was started.
+let lastDay = dKey(getToday());
+function checkNewDay() {
+  const k = dKey(getToday());
+  if (k === lastDay) return;
+  if (!logDirty && logDate === lastDay) logDate = k;
+  lastDay = k;
+  renderEverything();
+}
+setInterval(checkNewDay, 60000);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') checkNewDay();
+  else if (scheduleTimer) scheduleAllNotifications(true);  // don't lose a pending update
+});
+
+// Another copy of the app (say, a browser tab next to the installed app) saved
+// something: load it, so this copy doesn't overwrite it later.
+window.addEventListener('storage', e => {
+  if (e.key !== STORAGE_KEY) return;
+  if (e.newValue === null) { location.reload(); return; }
+  [loggedDays, skippedCycles, dailyLogs].forEach(o => Object.keys(o).forEach(k => delete o[k]));
+  notifPrefs = JSON.parse(DEFAULT_NOTIF_PREFS);
+  appPrefs = JSON.parse(DEFAULT_APP_PREFS);
+  hasCalculated = false;
+  loadState();
+  renderEverything();
+});
 
 // First-run flow: if the user has never calculated, open the Cycle tab so
 // they go straight to the inputs. Otherwise honor their landing-tab pref.
