@@ -1699,7 +1699,8 @@ function saveDailyLog() {
   loadLogForm(logDate);
   renderLogs();
   renderBbtCard();
-  updateBanner();
+  refreshAll();   // an ovulation test can move every date
+  saveState();
   const saved = document.getElementById('log-saved');
   document.getElementById('log-saved-text').textContent = 'Saved for ' + fmtDate(parseKey(logDate));
   saved.style.display = 'inline';
@@ -1972,7 +1973,7 @@ function getCycleData() {
   // A positive ovulation test is far more accurate than the calendar: ovulation usually
   // follows the next day. One over a week from the estimate could be a false surge, or an
   // early pregnancy, so it changes the advice in the banner but not the dates.
-  const est = cycleFrom(lp), pos = firstPositive(dKey(addDays(est.ov, -8)), dKey(addDays(est.ov, 7)));
+  const est = cycleFrom(lp), pos = firstPositive(dKey(addDays(est.ov, -7)), dKey(addDays(est.ov, 8)));
   return pos && pos > lp && pos <= getToday() ? cycleFrom(lp, addDays(pos, 1), 'test') : est;
 }
 
@@ -2133,7 +2134,8 @@ function updateBanner() {
   const startBtn = '<button class="btn btn-sm" onclick="periodStartedToday()">My period started today</button><button class="btn btn-sm" onclick="showSec(\'calendar\')">It started another day</button>';
   const newer = cur.late && pendingCycleStart(true);
   // A positive test today or yesterday beats the calendar estimate.
-  const opk = cur.late || (c.ovLogged && dOv <= 0) ? -1
+  // Once its window has passed, further positives in the same run add nothing.
+  const opk = cur.late || (c.ovLogged && dOv <= 0) || (c.ovFrom === 'test' && todayTs > ts0(fwEnd)) ? -1
     : [0, 1].findIndex(n => { const k = dKey(addDays(getToday(), -n)); return k >= dKey(lp) && (dailyLogs[k] || {}).opk === 'positive'; });
 
   // A positive test too late to move the dates still means the real dates are later.

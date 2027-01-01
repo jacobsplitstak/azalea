@@ -116,6 +116,15 @@ a=mk('2026-03-19','2026-03-01',{auto:1});eq('after the estimate',T(a)+Su(a),/may
 eq('late test warns at once',opkOn('2026-03-24','2026-03-24'),/before about Apr 9 may be too early/);eq('on-time test: no warning',/too early/.test(opkOn('2026-03-14','2026-03-14')),false);
 const old=i=>load(F,{'azalea-fertility-v1':JSON.stringify({hasCalculated:true,inputs:{lastPeriod:'2026-03-01',periodLen:'5',...i},appPrefs:{}})});
 a=old({cycleLen:'28',lutealLen:'14'});set(a,'refreshAll()');eq('old defaults move on',[a.els.cycleLen.value,a.els.lutealLen.value],[29,13]);a=old({cycleLen:'31',lutealLen:'11'});set(a,'refreshAll()');eq('old typed values stay',[+a.els.cycleLen.value,+a.els.lutealLen.value,set(a,'appPrefs.overrides.cycleLen')],[31,11,true]);
+eq('a week either side counts',['2026-03-09','2026-03-10','2026-03-24','2026-03-25'].map(k=>c3(withOpk('2026-03-26',k))[5]),['calendar','test','test','calendar']);
+// saving a log through the form updates everything, and removing it puts it back
+a=mk('2026-03-14','2026-03-01',{auto:1});const saveOpk=(a,k,v)=>{set(a,`loadLogForm('${k}');opkSel=${v?"'"+v+"'":null}`);set(a,'saveDailyLog()')};
+saveOpk(a,'2026-03-14','positive');eq('saved test moves the cards',[a.els['r-ov'].textContent,a.els['r-test'].textContent],['Mar 15','Mar 29']);saveOpk(a,'2026-03-14',null);eq('removed test moves them back',a.els['r-ov'].textContent,'Mar 17');
+// every day of a cycle, for every start of a run of positives
+{let bad='';for(const len of [1,2,5])for(let s0=4;s0<=40&&!bad;s0+=len===1?1:3){const D=n=>new Date(Date.UTC(2026,1,28+n)).toISOString().slice(0,10),x=mk(D(1),'2026-03-01',{auto:1});
+for(let n=1;n<=48&&!bad;n++){x.today(D(n));if(n>=s0&&n<s0+len)saveOpk(x,D(n),'positive');else set(x,'refreshAll()');const c=c3(x),t=T(x)+Su(x),late=set(x,'getCurrentCycle().late');
+const why=/NaN|undefined|Invalid/.test(t)?'bad text':late!==(D(n)>=c[4])?'late flag':c[5]==='test'&&D(n)>c[2]&&/best days/.test(t)?'best days after window':c[5]==='calendar'&&n>=30&&!late?'late period hidden':x.els['r-ov'].textContent!==set(x,'fmtDate(getCycleData().ov)')?'cards differ':D(n)<c[4]&&D(n)>=c[3]&&!/test/.test(t)?'no test advice':'';
+if(why)bad=why+' run from day '+s0+' x'+len+', today day '+n+': '+t+' '+c}}eq('day by day',bad,'')}
 a=mk('2026-03-12','2026-02-12');tap(a,'2026-02-10');eq('earlier start moves the typed one',lpOf(a),'2026-02-10');
 // random taps: whatever is pressed, these must always hold
 {let seed=7;const rnd=n=>(seed=(seed*1103515245+12345)%2147483648)%n,D=n=>new Date(Date.UTC(2026,0,1+n)).toISOString().slice(0,10);let broke='';
