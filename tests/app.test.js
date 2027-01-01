@@ -20,7 +20,7 @@ const sorted=j=>{const s=x=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fro
 console.warn=()=>{};
 const F=require('path').join(__dirname,'../fertility-tracker.html');
 let p=0,f=0;const eq=(n,g,w)=>{const ok=w instanceof RegExp?w.test(g):JSON.stringify(g)===JSON.stringify(w);ok?p++:f++;if(!ok)console.log('FAIL',n,'got',JSON.stringify(g),'want',String(w))};
-const mk=(today,lp,o={})=>{const a=load(F,o.store);a.today=t=>a.run(`getToday=()=>new Date('${t}T10:00')`);a.today(today);a.els.lastPeriod.value=lp||'';a.els.lutealLen.value=o.ll||14;a.els.cycleLen.value=o.cl||28;if(o.log)a.run(`Object.assign(loggedDays,${JSON.stringify(o.log)})`);if(o.cl)a.run('appPrefs.overrides.cycleLen=true');if(o.ll)a.run('appPrefs.overrides.lutealLen=true');a.run('hasCalculated=true;refreshAll()');return a};
+const mk=(today,lp,o={})=>{const a=load(F,o.store);a.today=t=>a.run(`getToday=()=>new Date('${t}T10:00')`);a.today(today);a.els.lastPeriod.value=lp||'';a.els.lutealLen.value=o.ll||14;a.els.cycleLen.value=o.cl||28;if(o.log)a.run(`Object.assign(loggedDays,${JSON.stringify(o.log)})`);if(!o.auto)a.run('appPrefs.overrides.cycleLen=appPrefs.overrides.lutealLen=true');a.run('hasCalculated=true;refreshAll()');return a};
 const T=a=>a.els['b-title'].textContent,Su=a=>a.els['b-sub'].textContent;
 const P=(...d)=>Object.fromEntries(d.map(x=>[x,'period']));const rng=(s,n)=>Array.from({length:n},(_,i)=>new Date(Date.parse(s)+i*864e5).toISOString().slice(0,10));
 eq('due day',T(mk('2026-06-29','2026-06-01')),/expected around today/);eq('due sub',Su(mk('2026-06-29','2026-06-01')),/test now/);
@@ -37,7 +37,7 @@ a=mk('2026-06-30','2026-06-01');a.run('periodStartedToday()');eq('started today'
 a=mk('2026-06-20','2026-06-01',{log:{'2026-06-18':'ovulation'}});eq('ov logged',a.run('(()=>{const c=getCycleData();return [c.ov,c.testDate,c.nextPeriod].map(dKey)})()'),['2026-06-18','2026-07-02','2026-07-02']);
 a=mk('2026-12-20','2026-11-30',{log:P(...rng('2026-10-05',5),'2026-11-02','2026-11-03','2026-11-05','2026-11-06',...rng('2026-11-30',5))});eq('gap day',a.run('(()=>{const s=deriveStats();return [getPeriodRuns().length,s.cycleLen,s.periodLen]})()'),[3,28,5]);
 a=mk('2026-12-20','2026-11-30',{log:P('2026-10-05','2026-11-02','2026-11-30')});eq('start-only logs',a.run('deriveStats().periodLen+deriveStats().src.period'),'5default');
-a=mk('2026-12-20','2026-12-05',{log:P(...['2026-10-01','2026-10-23','2026-11-13','2026-12-05'].flatMap(x=>rng(x,4)))});eq('avg',a.run('deriveStats().cycleLen'),22);a.run("skipTarget='2026-10-23';currentSkipReason='illness';confirmSkip()");eq('skip avg',a.run('deriveStats().cycleLen'),22);a.run("clearSkip('2026-10-23')");eq('unskip',a.run('Object.keys(skippedCycles).length'),0);
+a=mk('2026-12-20','2026-12-05',{log:P(...['2026-10-01','2026-10-23','2026-11-13','2026-12-05'].flatMap(x=>rng(x,4)))});eq('avg',a.run('deriveStats().cycleLen'),24);a.run("skipTarget='2026-10-23';currentSkipReason='illness';confirmSkip()");eq('skip avg',a.run('deriveStats().cycleLen'),24);a.run("clearSkip('2026-10-23')");eq('unskip',a.run('Object.keys(skippedCycles).length'),0);
 eq('feb30',a.run("parseInputDate('2026-02-30')"),null);eq('leap',a.run("dKey(parseInputDate('2028-02-29'))"),'2028-02-29');
 a=mk('2026-06-10','2026-06-01');a.run('notifPrefs.enabled=true;notifPrefs.dailyLog=notifPrefs.bbt=true');eq('schedules<=100',a.run('computeSchedules().length<=100'),true);eq('two cycles',a.run('Date.now=()=>getToday().getTime();computeSchedules().filter(s=>/^ov/.test(s.tag)).length'),2);
 // clock changes: every start date for two years
@@ -92,12 +92,31 @@ eq('missed period asked',ins('2026-08-01','2026-08-29','2026-11-06','2026-12-04'
 a=mk('2026-12-20','');set(a,'hasCalculated=false');tap(a,'2026-12-05');tap(a,'2026-12-05');tap(a,'2026-12-03');eq('only start corrected',lpOf(a),'2026-12-03');
 a=mk('2026-12-20','');tap(a,'2026-12-05');tap(a,'2026-12-05');a=mk('2026-12-20','2026-12-05',{store:a.store});tap(a,'2026-12-08');eq('correction survives reload',lpOf(a),'2026-12-08');
 a=mk('2026-12-20','2026-12-01',{log:P('2026-12-01','2026-12-02','2026-12-03','2026-12-12')});tap(a,'2026-12-01');eq('not to spotting',lpOf(a),'2026-12-02');
-a=mk('2026-12-30','2026-12-01',{log:P('2026-12-01','2026-12-02','2026-12-10','2026-12-29')});eq('spotting is not a cycle',set(a,'getPeriodRuns().map(r=>r[0]).join()+deriveStats().cycleLen'),'2026-12-01,2026-12-2928');eq('spotting explained',a.els['history-content'].innerHTML,/treated as spotting/);
+a=mk('2026-12-30','2026-12-01',{log:P('2026-12-01','2026-12-02','2026-12-10','2026-12-29')});eq('spotting is not a cycle',set(a,'getPeriodRuns().map(r=>r[0]).join()+deriveStats().cycleLen'),'2026-12-01,2026-12-2929');eq('spotting explained',a.els['history-content'].innerHTML,/treated as spotting/);
 const opkOn=(today,...d)=>{const x=mk(today,'2026-03-01');set(x,d.map(k=>`dailyLogs['${k}']={opk:'positive'}`).join(';')+';refreshAll()');return Su(x)};
 eq('late opk: luteal',opkOn('2026-03-26','2026-03-24'),/Mar 24 suggests.*before about Apr 9/);eq('late opk: late',opkOn('2026-03-31','2026-03-24'),/before about Apr 9/);eq('late opk: same day when late',opkOn('2026-04-01','2026-04-01'),/still be good days/);
 eq('late opk: note ends',/suggests/.test(opkOn('2026-04-09','2026-03-24')),false);eq('normal opk: no note',/suggests/.test(opkOn('2026-03-20','2026-03-14')),false);
 eq('two periods, long gap asks',mk('2026-05-10','2026-05-02',{log:P('2026-03-01','2026-05-02')}).els['insights-content'].innerHTML,/^(?!.*(variation|NaN|Infinity)).*Did you miss/is);
 eq('summary says how late',mk('2026-04-12','2026-03-01').run('buildSummary()'),/14 days ago, none logged since/);
+// ── prediction method (CLAUDE.md 6f) ──
+const c3=a=>JSON.parse(set(a,"(()=>{const c=getCycleData();return JSON.stringify([c.fwStart,c.ov,c.fwEnd,c.testDate,c.nextPeriod].map(dKey).concat(c.ovFrom))})()"));const st=a=>JSON.parse(set(a,'JSON.stringify(deriveStats())'));
+const opks=(...d)=>d.map(k=>`dailyLogs['${k}']={opk:'positive'}`).join(';')+';refreshAll()';
+a=mk('2026-03-02','2026-03-01',{auto:1});eq('typical values',c3(a),['2026-03-12','2026-03-17','2026-03-20','2026-03-31','2026-03-30','calendar']);eq('luteal by length',set(a,'[21,25,26,31,32,40].map(typicalLuteal).join()'),'12,12,13,13,14,14');
+set(a,"document.getElementById('cycleLen').value='33';onInputChange('cycleLen')");eq('typed length picks luteal',a.els.lutealLen.value,14);
+a=mk('2026-06-10','2026-06-01',{auto:1,log:P('2026-03-01','2026-03-27','2026-05-05','2026-06-01')});eq('odd cycle is limited',st(a).cycleLen,29);   // 26, 39, 27: 39 counts as 34
+a=mk('2026-03-30','2026-03-29',{auto:1,log:{...P('2026-03-01','2026-03-29'),'2026-03-18':'ovulation'}});eq('own luteal is blended',[st(a).lutealLen,st(a).src.luteal],[12,'logged (from 1 cycle)']);
+a=mk('2026-03-30','2026-03-29',{auto:1,log:P('2026-03-01','2026-03-29')});set(a,opks('2026-03-18','2026-03-19'));eq('tests teach luteal too',[st(a).lutealLen,st(a).src.luteal],[12,'logged (from 1 cycle)']);
+const withOpk=(today,...d)=>{const x=mk(today,'2026-03-01',{auto:1});set(x,opks(...d));return x};
+eq('positive test moves dates',c3(withOpk('2026-03-21','2026-03-20')),['2026-03-16','2026-03-21','2026-03-22','2026-04-04','2026-04-03','test']);
+eq('first of a run counts',c3(withOpk('2026-03-21','2026-03-14','2026-03-18','2026-03-19','2026-03-20'))[1],'2026-03-19');
+eq('too early or too late does not',[c3(withOpk('2026-03-26','2026-03-08'))[5],c3(withOpk('2026-03-26','2026-03-25'))[5]],['calendar','calendar']);
+eq('positive near the due day keeps it late',set(withOpk('2026-03-31','2026-03-29'),'getCurrentCycle().late'),true);
+a=withOpk('2026-03-22','2026-03-20');set(a,"loggedDays['2026-03-19']='ovulation';refreshAll()");eq('logged ovulation beats a test',c3(a).slice(1,3).concat(c3(a)[5]),['2026-03-19','2026-03-19','logged']);
+a=mk('2026-03-19','2026-03-01',{auto:1});eq('after the estimate',T(a)+Su(a),/may still be open.*until Mar 20/);eq('calendar stays green',[day(a,'2026-03-20').predicted,day(a,'2026-03-21').predicted],['fertile',null]);
+eq('late test warns at once',opkOn('2026-03-24','2026-03-24'),/before about Apr 9 may be too early/);eq('on-time test: no warning',/too early/.test(opkOn('2026-03-14','2026-03-14')),false);
+const old=i=>load(F,{'azalea-fertility-v1':JSON.stringify({hasCalculated:true,inputs:{lastPeriod:'2026-03-01',periodLen:'5',...i},appPrefs:{}})});
+a=old({cycleLen:'28',lutealLen:'14'});set(a,'refreshAll()');eq('old defaults move on',[a.els.cycleLen.value,a.els.lutealLen.value],[29,13]);a=old({cycleLen:'31',lutealLen:'11'});set(a,'refreshAll()');eq('old typed values stay',[+a.els.cycleLen.value,+a.els.lutealLen.value,set(a,'appPrefs.overrides.cycleLen')],[31,11,true]);
+a=mk('2026-03-12','2026-02-12');tap(a,'2026-02-10');eq('earlier start moves the typed one',lpOf(a),'2026-02-10');
 // random taps: whatever is pressed, these must always hold
 {let seed=7;const rnd=n=>(seed=(seed*1103515245+12345)%2147483648)%n,D=n=>new Date(Date.UTC(2026,0,1+n)).toISOString().slice(0,10);let broke='';
 for(let run=0;run<25&&!broke;run++){let n=60+rnd(300);const x=mk(D(n),rnd(3)?D(n-rnd(50)):'');const did=[];
@@ -110,6 +129,7 @@ if(/NaN|undefined|Invalid/.test(txt+x.els['history-content'].innerHTML))broke='b
 else if(cur){if(cur.late!==(today>=cur.np))broke='late flag';else if(cur.lp>today)broke='future start';else if(cur.late&&/fertile window\.|luteal|on your period/.test(txt))broke='claims after late';else if(day(x,cur.ov).predicted!=='ovulation'&&day(x,cur.ov).predicted!=='period')broke='calendar ovulation';else if(!cur.late&&day(x,cur.np).predicted!=='period')broke='calendar next period'}
 if(Object.keys(JSON.parse(set(x,'JSON.stringify(loggedDays)'))).some(q=>q>today))broke='future log';
 {const lk=lpOf(x),from=set(x,'appPrefs.startFromLog'),any=Object.values(JSON.parse(set(x,'JSON.stringify(loggedDays)'))).includes('period');if(!broke&&lk&&from===lk&&set(x,`loggedDays['${lk}']`)!=='period'&&any&&(c==='tap'||c==='erase'||c==='ov'))broke='start left on an erased day'}
+if(!broke&&k<=today&&(c==='tap'||c==='erase'||c==='ov')&&set(x,'pendingCycleStart()'))broke='calendar start not followed';
 if(broke)broke+=' run '+run+' today '+today+': '+did.slice(-6).join(', ')+' '+JSON.stringify(cur)+' '+txt}}
 eq('random taps',broke,'')}
 const zone=process.env.TZ||'system timezone';console.log(zone+':',p,'passed',f,'failed');process.exit(f);

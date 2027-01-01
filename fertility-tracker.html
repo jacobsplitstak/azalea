@@ -858,7 +858,7 @@ input[type=time] { width: auto; padding: 6px 10px; border: 0.5px solid var(--col
             <div class="metric"><div class="val" id="r-test">—</div><div class="lbl">Est. earliest test</div></div>
           </div>
           <div id="phase-timeline"></div>
-          <p class="source-note" style="margin-top:7px">Fertile window = 5 days before ovulation + ovulation day (Wilcox et al., NEJM). Test date = 14 days post ovulation (ACOG, NHS).</p>
+          <p class="source-note" style="margin-top:7px">Pregnancy is possible from 5 days before ovulation through ovulation day (Wilcox et al., NEJM). Ovulation often comes later than a calendar estimate (Johnson et al., 2018), so Azalea keeps the window open up to 3 extra days. Test date = 14 days after ovulation (ACOG, NHS).</p>
         </div>
 
         <!-- DAILY SYMPTOM LOG (optional, always visible) -->
@@ -938,9 +938,9 @@ input[type=time] { width: auto; padding: 6px 10px; border: 0.5px solid var(--col
         <div class="card">
           <p class="section-title">Your cycle stats</p>
           <div class="grid3" style="margin-bottom:12px">
-            <div class="metric"><div class="val" id="s-cycle">28</div><div class="lbl">Cycle length</div><div class="sub" id="s-cycle-src">default</div></div>
+            <div class="metric"><div class="val" id="s-cycle">29</div><div class="lbl">Cycle length</div><div class="sub" id="s-cycle-src">default</div></div>
             <div class="metric"><div class="val" id="s-period">5</div><div class="lbl">Period length</div><div class="sub" id="s-period-src">default</div></div>
-            <div class="metric"><div class="val" id="s-luteal">14</div><div class="lbl">Luteal phase</div><div class="sub" id="s-luteal-src">default</div></div>
+            <div class="metric"><div class="val" id="s-luteal">13</div><div class="lbl">Luteal phase</div><div class="sub" id="s-luteal-src">default</div></div>
           </div>
 
           <p id="first-run-hint" class="small-note" style="display:none;margin-bottom:10px">Enter the first day of your last period, then tap <strong>Calculate</strong> to see your fertile window. The other numbers are typical values you can leave as they are.</p>
@@ -952,9 +952,9 @@ input[type=time] { width: auto; padding: 6px 10px; border: 0.5px solid var(--col
             </div>
             <div class="field-row">
               <div class="label-row"><label for="cycleLen">Cycle length (days)</label><button class="help-link" aria-label="What is cycle length?" onclick="toggleHelp('h-cl')">?</button></div>
-              <input type="number" id="cycleLen" value="28" min="21" max="40" onchange="onInputChange('cycleLen')">
+              <input type="number" id="cycleLen" value="29" min="21" max="40" onchange="onInputChange('cycleLen')">
               <button class="reset-link" id="reset-cycleLen" style="display:none" onclick="resetOverride('cycleLen')">↺ Use logged average</button>
-              <div id="h-cl" class="field-help">Days from Day 1 of one period to the day before the next. Updates automatically when you log periods on the calendar.</div>
+              <div id="h-cl" class="field-help">Days from Day 1 of one period to the day before the next. Updates automatically when you log periods on the calendar. With only a few cycles logged, it leans slightly toward the typical 29 days, because one odd cycle can mislead.</div>
             </div>
           </div>
 
@@ -966,9 +966,9 @@ input[type=time] { width: auto; padding: 6px 10px; border: 0.5px solid var(--col
             </div>
             <div class="field-row">
               <div class="label-row"><label for="lutealLen">Luteal phase (days)</label><button class="help-link" aria-label="What is the luteal phase?" onclick="toggleHelp('h-ll')">?</button></div>
-              <input type="number" id="lutealLen" value="14" min="8" max="20" onchange="onInputChange('lutealLen')">
+              <input type="number" id="lutealLen" value="13" min="8" max="20" onchange="onInputChange('lutealLen')">
               <button class="reset-link" id="reset-lutealLen" style="display:none" onclick="resetOverride('lutealLen')">↺ Use logged average</button>
-              <div id="h-ll" class="field-help">Time between ovulation and your next period. Usually 12–14 days. Updates when you log ovulation on the calendar.</div>
+              <div id="h-ll" class="field-help">Days from ovulation to your next period. Usually 12–14. Updates when you log ovulation on the calendar, or a positive ovulation test.</div>
             </div>
           </div>
 
@@ -1307,7 +1307,7 @@ const SKIP_REASONS = {
 };
 const MUCUS_LABELS  = { dry: 'Dry', sticky: 'Sticky', creamy: 'Creamy', eggwhite: 'Egg-white' };
 const ENERGY_LABELS = { high: 'High energy', medium: 'Normal energy', low: 'Low energy', 'mood-up': 'Good mood', 'mood-down': 'Low mood' };
-const LIMITS = { cycleLen: [21, 40, 28], periodLen: [2, 10, 5], lutealLen: [8, 20, 14] };
+const LIMITS = { cycleLen: [21, 40, 29], periodLen: [2, 10, 5], lutealLen: [8, 20, 13] };
 
 let notifPrefs = {
   enabled:       false,
@@ -1386,11 +1386,22 @@ function loadState() {
       const n = parseInt(p.inputs[id], 10), [lo, hi] = LIMITS[id];
       if (Number.isFinite(n)) document.getElementById(id).value = Math.max(lo, Math.min(hi, n));
     });
+    keepTypedValues();
   }
   // Drop notification time values that don't match HH:MM so a hostile
   // import or older bug can't slip through.
   if (!/^([01]?\d|2[0-3]):[0-5]\d$/.test(notifPrefs.dailyLogTime)) notifPrefs.dailyLogTime = '20:00';
   if (!/^([01]?\d|2[0-3]):[0-5]\d$/.test(notifPrefs.bbtTime))      notifPrefs.bbtTime      = '07:00';
+}
+
+// Old saves can hold a typed value with no "manual" flag. Flag it, so a new
+// default doesn't replace it. Values that were defaults at some point don't count.
+function keepTypedValues() {
+  const { src } = deriveStats(), defaults = { cycleLen: [28, 29], periodLen: [5], lutealLen: [12, 13, 14] };
+  Object.entries({ cycleLen: src.cycle, periodLen: src.period, lutealLen: src.luteal }).forEach(([id, from]) => {
+    const n = parseInt(document.getElementById(id).value, 10);
+    if (from === 'default' && Number.isFinite(n) && !defaults[id].includes(n)) appPrefs.overrides[id] = true;
+  });
 }
 
 // Returns false if the browser refused to store the data (full or blocked).
@@ -1473,9 +1484,9 @@ function readCycleInputs() {
   const pl = parseInt(document.getElementById('periodLen').value, 10);
   const ll = parseInt(document.getElementById('lutealLen').value, 10);
   return {
-    cl: Number.isFinite(cl) ? Math.max(21, Math.min(40, cl)) : 28,
+    cl: Number.isFinite(cl) ? Math.max(21, Math.min(40, cl)) : 29,
     pl: Number.isFinite(pl) ? Math.max(2,  Math.min(10, pl)) : 5,
-    ll: Number.isFinite(ll) ? Math.max(8,  Math.min(20, ll)) : 14,
+    ll: Number.isFinite(ll) ? Math.max(8,  Math.min(20, ll)) : 13,
   };
 }
 
@@ -1779,10 +1790,22 @@ function averageableGaps(runs) {
   return gaps;
 }
 
+// Typical days from ovulation to the next period. It is a little shorter in short
+// cycles and longer in long ones (Johnson 2018, Bull 2019).
+function typicalLuteal(cl) { return cl <= 25 ? 12 : cl >= 32 ? 14 : 13; }
+
+// First day of the latest run of positive ovulation tests from one date key up to,
+// but not including, another. One untested day doesn't break a run.
+function firstPositive(from, before) {
+  const keys = Object.keys(dailyLogs).filter(k => dailyLogs[k].opk === 'positive' && k >= from && k < before).sort();
+  let i = keys.length - 1;
+  while (i > 0 && daysBetween(parseKey(keys[i-1]), parseKey(keys[i])) <= 2) i--;
+  return i < 0 ? null : parseKey(keys[i]);
+}
+
 function deriveStats() {
   const runs = getPeriodRuns();
-  const ovKeys = Object.keys(loggedDays).filter(k => loggedDays[k] === 'ovulation').sort();
-  let cycleLen = 28, periodLen = 5, lutealLen = 14;
+  let cycleLen = LIMITS.cycleLen[2], periodLen = 5;
   let src = { cycle: 'default', period: 'default', luteal: 'default' };
 
   const validRuns = runs.filter(r => !skipReason(r));
@@ -1811,21 +1834,29 @@ function deriveStats() {
   }
   const gaps = averageableGaps(runs);
   if (gaps.length > 0) {
-    cycleLen = Math.round(gaps.reduce((a,b) => a+b, 0) / gaps.length);
-    cycleLen = Math.max(21, Math.min(40, cycleLen));
-    src.cycle = 'logged (avg of ' + gaps.length + ' cycle' + (gaps.length > 1 ? 's' : '') + ')';
+    // One very odd cycle counts as at most 7 days from the middle one, and the typical
+    // length counts as one extra cycle. Both predict better than a plain average.
+    const g = [...gaps].sort((a, b) => a - b), mid = (g[(g.length - 1) >> 1] + g[g.length >> 1]) / 2;
+    const sum = g.reduce((a, b) => a + Math.max(mid - 7, Math.min(mid + 7, b)), 0);
+    cycleLen = Math.max(21, Math.min(40, Math.round((sum + LIMITS.cycleLen[2]) / (g.length + 1))));
+    src.cycle = 'logged (from ' + plural(gaps.length, 'cycle') + ')';
   }
-  // Most recent ovulation that has a period after it.
-  for (let i = ovKeys.length - 1; i >= 0; i--) {
-    const next = runs.find(r => r[0] > ovKeys[i]);
-    if (!next) continue;
-    const ll = daysBetween(parseKey(ovKeys[i]), parseKey(next[0]));
-    if (ll >= 8 && ll <= 20) { lutealLen = ll; src.luteal = 'logged'; break; }
-  }
+  // Ovulation to next period, averaged over every cycle where ovulation was logged or
+  // a test was positive. The typical value counts as two extra cycles.
+  const typical = typicalLuteal(appPrefs.overrides.cycleLen ? readCycleInputs().cl : cycleLen);
+  const lls = [];
+  runs.forEach((r, i) => {
+    if (i && skipReason(runs[i-1])) return;
+    const end = parseKey(r[0]), from = i ? runs[i-1][0] : dKey(addDays(end, -45));
+    const fits = d => d && daysBetween(d, end) >= 8 && daysBetween(d, end) <= 20;
+    const logged = Object.keys(loggedDays).filter(k => loggedDays[k] === 'ovulation' && k > from && k < r[0]).sort().map(parseKey).filter(fits).pop();
+    const positive = logged ? null : firstPositive(from, r[0]), ov = logged || (positive && addDays(positive, 1));
+    if (fits(ov)) lls.push(daysBetween(ov, end));
+  });
+  const lutealLen = Math.round((lls.reduce((a, b) => a + b, 0) + 2 * typical) / (lls.length + 2));
+  if (lls.length) src.luteal = 'logged (from ' + plural(lls.length, 'cycle') + ')';
   return { cycleLen, periodLen, lutealLen, src };
 }
-
-const lastDerived = {};  // which fields were last filled from logged data
 
 function recalcFromInputs() {
   const s = deriveStats();
@@ -1844,13 +1875,10 @@ function recalcFromInputs() {
       if (resetEl) resetEl.style.display = derivedAvail ? '' : 'none';
     } else if (derivedAvail) {
       inputEl.value = derivedVal;
-      lastDerived[inputId] = true;
       setStat(statId, derivedVal, derivedSrc);
       if (resetEl) resetEl.style.display = 'none';
     } else {
-      // The logs behind this value were erased: go back to the typical value.
-      if (lastDerived[inputId] || inputEl.value === '') inputEl.value = LIMITS[inputId][2];
-      lastDerived[inputId] = false;
+      inputEl.value = derivedVal;
       setStat(statId, inputEl.value, 'default');
       if (resetEl) resetEl.style.display = 'none';
     }
@@ -1938,19 +1966,28 @@ function refreshAll() {
 // inputs aren't usable yet (no lastPeriod chosen). Callers must handle null.
 function getCycleData() {
   const lp = getLastPeriodDate();
-  return lp ? cycleFrom(lp, loggedOvulationFor(lp)) : null;
+  if (!lp) return null;
+  const logged = loggedOvulationFor(lp);
+  if (logged) return cycleFrom(lp, logged, 'logged');
+  // A positive ovulation test is far more accurate than the calendar: ovulation usually
+  // follows the next day. One over a week from the estimate could be a false surge, or an
+  // early pregnancy, so it changes the advice in the banner but not the dates.
+  const est = cycleFrom(lp), pos = firstPositive(dKey(addDays(est.ov, -8)), dKey(addDays(est.ov, 7)));
+  return pos && pos > lp && pos <= getToday() ? cycleFrom(lp, addDays(pos, 1), 'test') : est;
 }
 
-// All dates for one cycle starting on lp. If the user logged ovulation for this
-// cycle it replaces the estimate, and the dates after it follow from it.
-function cycleFrom(lp, loggedOv) {
+// All dates for one cycle starting on lp. An ovulation day the user logged, or one
+// worked out from their ovulation test, replaces the estimate and moves the rest.
+// Until ovulation is logged, the window stays open past the estimated day, because
+// ovulation often comes later than predicted.
+function cycleFrom(lp, knownOv, ovFrom = 'calendar') {
   const { cl, pl, ll } = readCycleInputs();
   // Ovulation needs cl > ll so the day count is forward; clamp defends it.
-  const ov = loggedOv || addDays(lp, Math.max(1, cl - ll));
+  const ov = knownOv || addDays(lp, Math.max(1, cl - ll));
   return {
-    lp, cl, pl, ll, ov, ovLogged: !!loggedOv,
-    fwStart: addDays(ov, -5), fwEnd: ov, testDate: addDays(ov, 14),
-    nextPeriod: loggedOv ? addDays(ov, ll) : addDays(lp, cl)
+    lp, cl, pl, ll, ov, ovFrom, ovLogged: ovFrom === 'logged',
+    fwStart: addDays(ov, -5), fwEnd: addDays(ov, { logged: 0, test: 1, calendar: 3 }[ovFrom]), testDate: addDays(ov, 14),
+    nextPeriod: knownOv ? addDays(ov, ll) : addDays(lp, cl)
   };
 }
 
@@ -1990,7 +2027,9 @@ function pendingCycleStart(evenIfDismissed) {
   const lp = getLastPeriodDate();
   if (!lp) return run[0];
   if (run[0] === dKey(lp)) return null;
-  return run.includes(dKey(lp)) || daysBetween(lp, parseKey(run[0])) >= 18 ? run[0] : null;
+  // A start up to 9 days earlier corrects this cycle; 18 or more days later is a new one.
+  const gap = daysBetween(lp, parseKey(run[0]));
+  return run.includes(dKey(lp)) || gap >= 18 || (gap < 0 && gap >= -9) ? run[0] : null;
 }
 function renderCyclePrompt() {
   const k = pendingCycleStart();
@@ -2086,7 +2125,7 @@ function updateBanner() {
     return;
   }
   const c = cur.view, todayTs = ts0(getToday());
-  const { lp, ov, fwStart, testDate, nextPeriod } = c;
+  const { lp, ov, fwStart, fwEnd, testDate, nextPeriod } = c;
   const diff = d => Math.round((ts0(d) - todayTs) / DAY);
   const dOv = diff(ov), dFwStart = diff(fwStart), dTest = diff(testDate), dNextPeriod = diff(nextPeriod);
 
@@ -2097,12 +2136,13 @@ function updateBanner() {
   const opk = cur.late || (c.ovLogged && dOv <= 0) ? -1
     : [0, 1].findIndex(n => { const k = dKey(addDays(getToday(), -n)); return k >= dKey(lp) && (dailyLogs[k] || {}).opk === 'positive'; });
 
-  // A positive test well after the estimate means the real dates are later too.
+  // A positive test too late to move the dates still means the real dates are later.
   // Ovulation can follow by about 2 days, and a test needs about 14 more.
-  const lastOpk = c.ovLogged ? null : Object.keys(dailyLogs).filter(k => dailyLogs[k].opk === 'positive' && k >= dKey(lp) && k <= dKey(getToday())).sort().pop();
+  const lastOpk = c.ovFrom !== 'calendar' ? null : Object.keys(dailyLogs).filter(k => dailyLogs[k].opk === 'positive' && k >= dKey(lp) && k <= dKey(getToday())).sort().pop();
   const trust = lastOpk && daysBetween(ov, parseKey(lastOpk)) >= 1 ? addDays(parseKey(lastOpk), 16) : null;
+  const tooEarly = ' A negative pregnancy test before about ' + (trust ? fmtDate(trust) : '') + ' may be too early to trust.';
   const lateOvNote = trust && todayTs < ts0(trust) ? ' Your positive ovulation test on ' + fmtDate(parseKey(lastOpk)) + ' suggests ovulation came later than estimated' +
-    (daysBetween(parseKey(lastOpk), new Date(todayTs)) <= 1 ? ', so these may still be good days to try' : '') + '. A negative pregnancy test before about ' + fmtDate(trust) + ' may be too early to trust.' : '';
+    (daysBetween(parseKey(lastOpk), new Date(todayTs)) <= 1 ? ', so these may still be good days to try' : '') + '.' + tooEarly : '';
 
   if (newer && newer === appPrefs.dismissedCycleStart) {
     icon.textContent = '📅';
@@ -2130,13 +2170,13 @@ function updateBanner() {
   } else if (opk >= 0) {
     phase = 'ovulation'; icon.textContent = '🎯';
     title.textContent = 'Your ovulation test was positive ' + (opk ? 'yesterday.' : 'today.');
-    sub.textContent = 'Ovulation usually follows within 24–36 hours, so ' + (opk ? 'today is' : 'today and tomorrow are') + ' among your best days to try. Go by the test, not the calendar estimate (' + fmtDate(ov) + ').';
+    sub.textContent = 'Ovulation usually follows within 24–36 hours, so ' + (opk ? 'today is' : 'today and tomorrow are') + ' among your best days to try. ' + (c.ovFrom === 'test' ? 'Your dates now follow this test.' : 'Go by the test, not the calendar estimate (' + fmtDate(ov) + ').' + (trust ? tooEarly : ''));
   } else if (todayTs >= ts0(lp) && todayTs <= ts0(addDays(lp, c.pl-1)) && !c.ovLogged) {
     phase = 'period'; icon.textContent = '🩸';
     title.textContent = 'You are currently on your period.';
     sub.textContent = dFwStart > 0
       ? 'Your fertile window is estimated to open in ' + plural(dFwStart, 'day') + ' (' + fmtDate(fwStart) + ').'
-      : 'With a short cycle, your estimated fertile window (' + fmtDate(fwStart) + '–' + fmtDate(ov) + ') can overlap your period.';
+      : 'With a short cycle, your estimated fertile window (' + fmtDate(fwStart) + '–' + fmtDate(fwEnd) + ') can overlap your period.';
   } else if (todayTs >= ts0(fwStart) && todayTs < ts0(ov)) {
     phase = 'fertile'; icon.textContent = '⭐';
     title.textContent = 'You are in your estimated fertile window.';
@@ -2144,11 +2184,16 @@ function updateBanner() {
   } else if (todayTs === ts0(ov)) {
     phase = 'ovulation'; icon.textContent = '🎯';
     title.textContent = c.ovLogged ? 'You logged ovulation today.' : 'Today is your estimated ovulation day.';
-    sub.textContent = 'This is the last day of your fertile window. Today and the two days before it are usually the best days to try.';
+    sub.textContent = c.ovLogged ? 'This is the last day of your fertile window. Today and the two days before it are usually the best days to try.'
+      : 'Today is a good day to try. Ovulation is often later than estimated, so keep trying every 1–2 days until ' + fmtDate(fwEnd) + '.';
+  } else if (todayTs > ts0(ov) && todayTs <= ts0(fwEnd)) {
+    phase = 'fertile'; icon.textContent = '⭐';
+    title.textContent = 'Your fertile window may still be open.';
+    sub.textContent = 'Ovulation was estimated for ' + fmtDate(ov) + (c.ovFrom === 'test' ? ' from your positive test' : '') + ', but it can come later. Keep trying every 1–2 days until ' + fmtDate(fwEnd) + '. If you know you have ovulated, mark it on the Calendar.';
   } else if (todayTs > ts0(ov) && todayTs < ts0(testDate)) {
     phase = 'luteal'; icon.textContent = '🌙';
     title.textContent = 'You are in your luteal phase (the waiting phase).';
-    sub.textContent = 'Earliest pregnancy test: ' + fmtDate(testDate) + ' (' + plural(dTest, 'day') + ' away). Testing before then risks a false negative.';
+    sub.textContent = 'Earliest pregnancy test: ' + fmtDate(testDate) + ' (' + plural(dTest, 'day') + ' away). Testing before then risks a false negative.' + (c.ovFrom === 'test' ? ' Based on your positive ovulation test.' : '');
   } else if (todayTs >= ts0(testDate) && todayTs < ts0(nextPeriod)) {
     phase = 'test'; icon.textContent = '🧪';
     title.textContent = 'You can now take a pregnancy test.';
@@ -2164,7 +2209,7 @@ function updateBanner() {
   } else {
     icon.textContent = '📅';
     title.textContent = 'Tracking is active.';
-    sub.textContent = 'Next period ~' + fmtDate(nextPeriod) + '. Fertile window ~' + fmtDate(fwStart) + '–' + fmtDate(ov) + '.';
+    sub.textContent = 'Next period ~' + fmtDate(nextPeriod) + '. Fertile window ~' + fmtDate(fwStart) + '–' + fmtDate(fwEnd) + '.';
   }
 
   if (lateOvNote && opk < 0 && !newer && todayTs > ts0(ov)) sub.textContent += lateOvNote;
@@ -2175,8 +2220,8 @@ function updateBanner() {
     p.textContent = label;
     pills.appendChild(p);
   };
-  addPill('Fertile window: ' + fmtDate(fwStart) + '–' + fmtDate(ov), 'bpill-green');
-  addPill('Ovulation' + (c.ovLogged ? ' (logged): ' : ': ') + fmtDate(ov), 'bpill-pink');
+  addPill('Fertile window: ' + fmtDate(fwStart) + '–' + fmtDate(fwEnd), 'bpill-green');
+  addPill('Ovulation' + ({ logged: ' (logged): ', test: ' (from your test): ' }[c.ovFrom] || ' (estimated): ') + fmtDate(ov), 'bpill-pink');
   addPill('Pregnancy test from: ' + fmtDate(testDate), 'bpill-purple');
   addPill((cur.late ? 'Period expected: ' : 'Next period ~') + fmtDate(nextPeriod), 'bpill-amber');
   banner.className = 'reminder-banner ' + phase;
@@ -2192,7 +2237,7 @@ function renderResults() {
   if (!cur) return;
   const c = cur.view;
   document.getElementById('r-ov').textContent   = fmtDate(c.ov);
-  document.getElementById('r-ov-lbl').textContent = c.ovLogged ? 'Ovulation (logged)' : 'Est. ovulation day';
+  document.getElementById('r-ov-lbl').textContent = { logged: 'Ovulation (logged)', test: 'Ovulation (from your test)' }[c.ovFrom] || 'Est. ovulation day';
   document.getElementById('r-fw').textContent   = fmtDate(c.fwStart);
   document.getElementById('r-test').textContent = fmtDate(c.testDate);
   const bar = (cls, ic, name, text) => `<div class="phase-bar ph-${cls}"><i class="ti ti-${ic}"></i><div><strong>${name}</strong> — ${text}</div></div>`;
@@ -2201,9 +2246,9 @@ function renderResults() {
   document.getElementById('phase-timeline').innerHTML =
     bar('period', 'droplet', 'Menstruation', span(c.lp, addDays(c.lp, c.pl-1))) +
     (folStart <= folEnd ? bar('follicular', 'arrow-up', 'Follicular phase', span(folStart, folEnd)) : '') +
-    bar('fertile', 'star', 'Fertile window', span(c.fwStart, c.fwEnd) + ' <em>(best days to try)</em>') +
-    bar('ovulation', 'circle-dot', 'Ovulation day' + (c.ovLogged ? ' (logged)' : ''), fmtDate(c.ov)) +
-    bar('luteal', 'moon', 'Luteal phase', span(addDays(c.ov, 1), addDays(c.nextPeriod, -1))) +
+    bar('fertile', 'star', 'Fertile window', span(c.fwStart, c.fwEnd) + ' <em>(try every 1–2 days)</em>') +
+    bar('ovulation', 'circle-dot', 'Ovulation day' + ({ logged: ' (logged)', test: ' (from your test)' }[c.ovFrom] || ' (estimated)'), fmtDate(c.ov)) +
+    bar('luteal', 'moon', 'Luteal phase', span(addDays(c.fwEnd, 1), addDays(c.nextPeriod, -1))) +
     bar('test', 'test-pipe', 'Earliest pregnancy test', fmtDate(c.testDate));
 }
 
@@ -2254,7 +2299,7 @@ function getDayInfo(date, cycles) {
     if (t <= ts0(addDays(c.lp, c.pl-1)))        predicted = 'period';
     else if (c.periodOnly)                      continue;
     else if (t === ts0(c.ov))                   predicted = 'ovulation';
-    else if (t >= ts0(c.fwStart) && t < ts0(c.ov)) predicted = 'fertile';
+    else if (t >= ts0(c.fwStart) && t <= ts0(c.fwEnd)) predicted = 'fertile';
     if (t === ts0(c.testDate)) test = true;
   }
   // The test day is often also the day the next period is due: show both.
@@ -2513,7 +2558,7 @@ function buildSummary() {
   return '<h1>Cycle summary</h1><p>Prepared ' + fmtDateFull(getToday()) + ' with Azalea. Self-reported data; written notes are not included.</p>' +
     '<h2>Averages</h2><p>Cycle length: ' + esc(val('cycleLen')) + ' days (' + from('cycleLen', s.src.cycle) + ')' + (gaps.length > 1 ? ', logged range ' + Math.min(...gaps) + '–' + Math.max(...gaps) : '') +
     '<br>Period length: ' + esc(val('periodLen')) + ' days (' + from('periodLen', s.src.period) + ')<br>Luteal phase: ' + esc(val('lutealLen')) + ' days (' + from('lutealLen', s.src.luteal) + ')</p>' +
-    (cur ? '<h2>Current cycle' + (cur.late ? ' (next period not logged yet)' : '') + '</h2><p>Last period entered: ' + fmtDateFull(getLastPeriodDate()) + '<br>Ovulation (' + (cur.view.ovLogged ? 'logged' : 'estimated') + '): ' + fmtDateFull(cur.view.ov) + '<br>Next period (estimated): ' + fmtDateFull(cur.view.nextPeriod) + (cur.lateDays > 0 ? ' (' + plural(cur.lateDays, 'day') + ' ago, none logged since)' : '') + '</p>' : '') +
+    (cur ? '<h2>Current cycle' + (cur.late ? ' (next period not logged yet)' : '') + '</h2><p>Last period entered: ' + fmtDateFull(getLastPeriodDate()) + '<br>Ovulation (' + ({ logged: 'logged', test: 'estimated from a positive test' }[cur.view.ovFrom] || 'estimated') + '): ' + fmtDateFull(cur.view.ov) + '<br>Next period (estimated): ' + fmtDateFull(cur.view.nextPeriod) + (cur.lateDays > 0 ? ' (' + plural(cur.lateDays, 'day') + ' ago, none logged since)' : '') + '</p>' : '') +
     '<h2>Logged cycles</h2>' + (rows.length ? table(['Start', 'Period', 'Cycle length', 'Ovulation logged', 'Note'], rows) : '<p>None logged.</p>') +
     (logs.length ? '<h2>Temperature, ovulation tests and cervical mucus</h2>' + table(['Date', 'BBT', 'OPK', 'Mucus'], logs) : '') +
     '<p style="margin-top:12pt">This app provides estimates based on average cycle patterns and is not a medical device.</p>';
@@ -2531,9 +2576,10 @@ window.addEventListener('afterprint', () => document.addEventListener('pointerdo
 // ══════════════════════════════════════════════
 const CHANGELOG = [
   { v: '1.2.0', items: [
+    'Better predictions, based on newer and larger studies. Your estimated dates may move by a day or two, and the fertile window is a few days longer because ovulation often comes late.',
+    'A positive ovulation test now moves your dates to match it. See "How Azalea works out your dates" in Learn.',
     'A late period stays "late" until you enter a new one. The app no longer moves on to a new fertile window by itself.',
     'Marking, moving or erasing a period on the Calendar now updates your dates automatically, with an undo.',
-    'A positive ovulation test now changes the advice on the Tracker, including when a pregnancy test can be trusted.',
     'The Calendar shows both your expected period and your test day when they fall on the same date.',
     'Fixed: typing a date by hand could blank your results, and temperatures like 97,8 were misread from a backup.',
     'Turning reminders off while offline now deletes your details from the server once you are back online.',
@@ -2580,7 +2626,7 @@ function dismissWhatsNew(open) {
 //   src:    citation line
 const learnData = [
   // ── YOUR CYCLE ────────────────────────────────
-  {bucket:'cycle',b:'Cycle basics',bc:'b-blue',t:'What is a menstrual cycle?',body:`<p>Your menstrual cycle is your body's monthly process of preparing for a possible pregnancy. Day 1 is the first day of actual bleeding. The number of days from one Day 1 to the next is your cycle length. Typical is 28 days but 21–35 is normal.</p><p>Every cycle has four phases: <strong>menstruation → follicular → ovulation → luteal.</strong></p>`,src:'Sources: ACOG, Mayo Clinic, NHS'},
+  {bucket:'cycle',b:'Cycle basics',bc:'b-blue',t:'What is a menstrual cycle?',body:`<p>Your menstrual cycle is your body's monthly process of preparing for a possible pregnancy. Day 1 is the first day of actual bleeding. The number of days from one Day 1 to the next is your cycle length. The average is about 29 days, and 21–35 is normal.</p><p>Every cycle has four phases: <strong>menstruation → follicular → ovulation → luteal.</strong></p>`,src:'Sources: ACOG, Mayo Clinic, NHS'},
   {bucket:'cycle',b:'Cycle basics',bc:'b-blue',t:'What is cycle length and how do I find mine?',body:`<p>Count from Day 1 of one period to the day before the next period starts. <em>Example: one period starts March 1 and the next starts March 29 = a 28-day cycle.</em> Track 2–3 cycles for the most accurate average.</p>`,src:'Sources: ACOG, Cleveland Clinic, NHS'},
   {bucket:'cycle',b:'Cycle basics',bc:'b-blue',t:'What is the luteal phase — in plain language?',body:`<p>After ovulation, your body enters a waiting phase where progesterone rises to prepare the uterine lining. If no pregnancy occurs, it drops and your period begins. The luteal phase is the most consistent part of your cycle — usually 12–14 days. A phase under 10 days may make implantation harder and is worth discussing with a doctor.</p>`,src:'Sources: ACOG, Cleveland Clinic, Mayo Clinic'},
   {bucket:'cycle',b:'Cycle basics',bc:'b-blue',t:'The four phases, simply explained',body:`<h4>Phase 1 — Menstruation</h4><p>The uterine lining sheds. Cramping is from prostaglandins. Lasts 3–7 days.</p><h4>Phase 2 — Follicular phase</h4><p>A new egg develops. Estrogen rises and rebuilds the lining. This is the variable phase — what makes cycles longer or shorter.</p><h4>Phase 3 — Ovulation</h4><p>The egg is released and is viable for 12–24 hours. Sperm can survive up to 5 days waiting for it.</p><h4>Phase 4 — Luteal phase</h4><p>Progesterone rises to prepare the uterus. If no fertilization, it drops and the cycle resets.</p>`,src:'Sources: ACOG, Mayo Clinic, Cleveland Clinic'},
@@ -2588,7 +2634,8 @@ const learnData = [
   {bucket:'cycle',b:'Menstruation',bc:'b-pink',t:'Common menstrual symptoms',body:`<ul><li>Cramping (lower abdomen and back)</li><li>Bloating and water retention</li><li>Breast tenderness</li><li>Mood changes, irritability, fatigue</li><li>Headaches or migraines</li><li>Nausea</li><li>Changes in bowel habits</li></ul>`,src:'Sources: Mayo Clinic, Cleveland Clinic, ACOG'},
   {bucket:'cycle',b:'Menstruation',bc:'b-pink',t:'PMS vs PMDD',body:`<p><strong>PMS</strong> affects up to 75% of people — symptoms appear the week before your period and resolve when bleeding starts.</p><p><strong>PMDD</strong> is more severe (3–8% of people) — significant mood disruption that interferes with daily life. A recognized condition that responds to treatment.</p>`,src:'Sources: ACOG, Cleveland Clinic, NIMH'},
   {bucket:'cycle',b:'Ovulation',bc:'b-green',t:'Signs that you may be ovulating',body:`<ul><li><strong>Cervical mucus:</strong> clear, slippery, stretchy like egg whites at peak fertility</li><li><strong>Mild one-sided pelvic pain</strong> (Mittelschmerz)</li><li><strong>Light spotting</strong></li><li><strong>Increased libido</strong></li><li><strong>Breast tenderness</strong></li><li><strong>Slight BBT rise</strong> (often 0.4–1°F) that lasts at least 3 days — suggests ovulation has already happened</li><li><strong>Positive OPK</strong> — detects the LH surge, usually 24–36 hours before ovulation</li></ul>`,src:'Sources: NHS, Mayo Clinic, ACOG'},
-  {bucket:'cycle',b:'Ovulation',bc:'b-green',t:'Why calendar estimates are just a starting point',body:`<p>Calendar predictions assume ovulation happens a fixed number of days before your next period. Your actual ovulation day can shift due to stress, illness, travel, or normal variation. Pairing calendar tracking with cervical mucus observation and OPK testing gives much better accuracy.</p>`,src:'Sources: Stanford & Mikolajczyk (Human Reproduction), ACOG'},
+  {bucket:'cycle',b:'Ovulation',bc:'b-green',t:'Why calendar estimates are just a starting point',body:`<p>Ovulation moves around, even in regular cycles. In a study that tested 949 women, the most common ovulation day in a 28-day cycle was day 16, not day 14, and only about 1 in 5 ovulated on that day. The rest were spread from day 11 to day 20.</p><p>So no calendar or app can name the exact day. Ovulation tests (OPKs) and cervical mucus tell you much more about this cycle.</p>`,src:'Sources: Johnson et al. (Current Medical Research and Opinion 2018), Wilcox et al. (BMJ 2000), ASRM'},
+  {bucket:'cycle',b:'Ovulation',bc:'b-green',t:'How Azalea works out your dates',body:`<ul><li><strong>Cycle length:</strong> the average of the cycles you log. Until you have a few, it leans toward the typical 29 days.</li><li><strong>Ovulation:</strong> counted back from your next expected period, usually 13 days (12 in short cycles, 14 in long ones). Your own average takes over as you log ovulation or positive tests.</li><li><strong>Fertile window:</strong> the 5 days before ovulation and ovulation day, plus up to 3 extra days in case ovulation comes late.</li><li><strong>If an ovulation test is positive:</strong> your dates move to follow it. Ovulation usually comes the next day. A positive more than a week from the estimate changes the advice but not your dates.</li><li><strong>If you mark ovulation on the Calendar:</strong> that replaces every estimate.</li><li><strong>Pregnancy test:</strong> 14 days after ovulation.</li></ul><p style="margin-top:7px">These are estimates. With irregular cycles they can be many days out, so use ovulation tests and talk to a doctor or nurse.</p>`,src:'Sources: Bull et al. (npj Digital Medicine 2019, 612,613 cycles), Johnson et al. (2018), Wilcox et al. (NEJM 1995), ASRM (Fertil Steril 2022), ACOG, NHS'},
 
   // ── TRYING TO CONCEIVE ────────────────────────
   {bucket:'conceive',b:'OPKs',bc:'b-amber',t:'What is an OPK and how does it work?',body:`<p>An OPK is a urine test that detects the LH surge that happens 24–36 hours before ovulation. Positive = test line as dark or darker than the control line. More reliable than calendar estimates alone, especially for irregular cycles.</p>`,src:'Sources: ACOG, FDA, Cleveland Clinic, NHS'},
@@ -2886,6 +2933,7 @@ function importCSV(text) {
     }
   });
 
+  keepTypedValues();
   // Validate and clamp inputs after import so a malformed file can't poison
   // the cycle math.
   Object.keys(LIMITS).forEach(id => {
@@ -3055,16 +3103,16 @@ function computeSchedules() {
     if (notifPrefs.fertileStart)
       items.push({ tag: 'fertile-start' + id, t: at(c.fwStart, '08:00'),
         title: 'Your estimated fertile window is open',
-        body: 'Today through ovulation are your best days to try.' + est });
+        body: 'Try every 1–2 days until ' + fmtDate(c.fwEnd) + '.' + est });
     if (notifPrefs.ovulation && !c.ovLogged)
       items.push({ tag: 'ovulation' + id, t: at(c.ov, '08:00'),
         title: 'Estimated ovulation day',
-        body: 'Usually the last fertile day of the cycle. An OPK can help you check the timing.' + est });
+        body: 'Ovulation can come a little later, so keep trying until ' + fmtDate(c.fwEnd) + '. An ovulation test can help you check the timing.' + est });
     if (notifPrefs.testDate)
       items.push({ tag: 'test-date' + id, t: at(c.testDate, '07:00'),
         title: 'You can take a pregnancy test',
         body: "If your period hasn't started, a test may be able to detect pregnancy from today." + est +
-          (!i && Object.keys(dailyLogs).some(k => dailyLogs[k].opk === 'positive' && k > dKey(c.ov) && !c.ovLogged) ? ' If you ovulated later than estimated, an early negative may not be reliable.' : '') });
+          (!i && Object.keys(dailyLogs).some(k => dailyLogs[k].opk === 'positive' && k > dKey(c.ov) && c.ovFrom === 'calendar') ? ' If you ovulated later than estimated, an early negative may not be reliable.' : '') });
     if (notifPrefs.periodSoon)
       items.push({ tag: 'period-soon' + id, t: at(addDays(c.nextPeriod, -1), '08:00'),
         title: 'Period expected tomorrow',

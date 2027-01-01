@@ -124,10 +124,19 @@ This app must always be clear that:
 - The app is not a medical device — the footer disclaimer must stay.
 
 ### f. Calculation methods (do not change without a source)
-- **Fertile window** = 5 days before ovulation through ovulation day
-  (Wilcox et al., NEJM 1995).
-- **Ovulation day** = last-period date + (cycle length − luteal phase).
+- **Ovulation day**, best source first: a day the user logged; else the day after
+  the first positive OPK (Johnson 2018), if within 7 days of the estimate; else
+  next period − typical luteal. "Luteal" here means days from ovulation to the
+  next period: 13, or 12 for cycles ≤ 25 days and 14 for ≥ 32 (Johnson 2018, 949
+  women; Bull 2019, 612,613 cycles). Not 14 for everyone: that runs early.
+- **Fertile window** = 5 days before ovulation through ovulation day (Wilcox
+  1995), plus 3 days if ovulation is only estimated, 1 if it came from an OPK.
+- **Personal averages** lean on typical values while data is thin: cycle length
+  counts 29 days as one extra cycle and limits outliers to 7 days from the
+  median; luteal counts the typical value as two extra cycles.
 - **Earliest pregnancy test** = ovulation day + 14 days (ACOG, NHS).
+- A positive OPK far from the estimate never moves dates: it may be a false surge
+  or an early pregnancy, and must not hide a late period.
 - **Normal cycle range** = 21–35 days (ACOG, WHO). Short < 24, long > 35
   used for History badge thresholds.
 - **Normal luteal phase** = 12–14 days; under 10 days is flagged as

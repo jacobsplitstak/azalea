@@ -9,13 +9,23 @@ How to add an entry is in [CLAUDE.md](CLAUDE.md), section 12.
 ## 1.2.0 — Unreleased
 
 ### Changed
+- Better predictions, rebuilt on larger and newer studies. Ovulation is now
+  counted 13 days before your next period (12 in short cycles, 14 in long ones)
+  instead of always 14, and the typical cycle is 29 days instead of 28. Dates you
+  haven't personalised may move by up to two days.
+- The fertile window stays open up to 3 days after the estimated ovulation day,
+  because ovulation often comes later than any calendar predicts.
+- A positive ovulation test moves your dates to match it.
+- Your own averages use every cycle you have logged, and one odd cycle no longer
+  throws them off.
+- Learn explains how your dates are worked out, with sources.
 - A late period stays late until you enter a new one. The app used to move on to
   an estimated new fertile window after about 9 days, which could hide a pregnancy.
 - Marking, moving or erasing a period on the Calendar updates your dates by
   itself, with an undo. A start date you only typed in is added to History when
   the next period arrives.
 - A positive ovulation test (today or yesterday) leads the Tracker banner. If it
-  came later than estimated, the app says how long an early negative pregnancy
+  came much later than estimated, the app says how long an early negative pregnancy
   test may be unreliable.
 - Bleeding less than 14 days after a period began counts as spotting, not a new
   cycle.
