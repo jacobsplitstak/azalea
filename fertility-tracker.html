@@ -1328,6 +1328,7 @@ let appPrefs = {
   // the field and we should NOT replace their value with the logged
   // average. Cleared by clicking the "↺ Use logged avg" link.
   overrides:   { cycleLen: false, periodLen: false, lutealLen: false },
+  startFromLog: null,         // last period start that came from a logged day
   dismissedCycleStart: null,  // logged period the user said is not a new cycle
   lastSeenVersion: null
 };
@@ -1750,9 +1751,11 @@ function getPeriodRuns() {
   if (!keys.length) return [];
   let runs = [], run = [keys[0]];
   for (let i = 1; i < keys.length; i++) {
-    const prev = parseKey(keys[i-1]), cur = parseKey(keys[i]);
+    const prev = parseKey(run[run.length-1]), cur = parseKey(keys[i]);
     // One or two unlogged days inside a period are a missed tap, not a new cycle.
     if (daysBetween(prev, cur) <= 3) run.push(keys[i]);
+    // Bleeding again within two weeks of the start is spotting, not a new cycle.
+    else if (daysBetween(parseKey(run[0]), cur) < 14) continue;
     else { runs.push(run); run = [keys[i]]; }
   }
   runs.push(run);
@@ -1889,10 +1892,16 @@ function enteredDateOk() {
   const v = document.getElementById('lastPeriod').value;
   return usableYear(v) && v <= dKey(getToday());
 }
+// Typing passes through other valid dates on the way, so a rejected date goes back
+// to what was there when typing began, not to the last half-typed one.
+let lpBeforeTyping = '';
+document.getElementById('lastPeriod').addEventListener('focus', () => { lpBeforeTyping = getLastPeriodDate() ? dKey(getLastPeriodDate()) : ''; });
 document.getElementById('lastPeriod').addEventListener('blur', e => {
-  if (enteredDateOk() || !lastGoodLp || e.target.value === lastGoodLp) return;
-  e.target.value = lastGoodLp;
-  toast('That date can\'t be used. Your last period is still set to ' + fmtDate(parseKey(lastGoodLp)) + '.');
+  if (enteredDateOk() || (!e.target.value && !lpBeforeTyping)) return;
+  e.target.value = lastGoodLp = lpBeforeTyping;
+  refreshAll();
+  saveState();
+  toast('That date can\'t be used. ' + (lpBeforeTyping ? 'Your last period is still set to ' + fmtDate(parseKey(lpBeforeTyping)) + '.' : 'It needs to be today or earlier.'));
 });
 function resetOverride(field) {
   if (!appPrefs.overrides || !(field in appPrefs.overrides)) return;
@@ -1906,8 +1915,11 @@ function resetOverride(field) {
 function refreshAll() {
   recalcFromInputs();
   const lpNow = getLastPeriodDate();
-  if (lpNow) lastGoodLp = dKey(lpNow);
-  else hasCalculated = false;
+  if (!lpNow) hasCalculated = false;
+  else {
+    lastGoodLp = dKey(lpNow);
+    if (loggedDays[lastGoodLp] === 'period') appPrefs.startFromLog = lastGoodLp;
+  }
   renderResults();
   updateBanner();
   renderCalendar();
@@ -2012,11 +2024,17 @@ function acceptCycleStart(k) {
   saveState();
   toast('Dates updated from ' + fmtDate(parseKey(k)) + '.');
 }
-// Call after a Calendar edit. wasLogged: the current start was a logged day before it.
-function followCalendar(wasLogged) {
-  const lp = getLastPeriodDate(), last = getPeriodRuns().filter(r => r[0] <= dKey(getToday())).pop();
+// Call after a Calendar edit. appPrefs.startFromLog remembers that the current start
+// came from a logged day. If that day is no longer logged, the start follows to the
+// nearest logged period, or to the latest one. Nothing logged: it waits.
+function followCalendar() {
+  const lp = getLastPeriodDate();
   let k = pendingCycleStart();
-  if (!k && last && wasLogged && loggedDays[dKey(lp)] !== 'period') k = last[0];  // the start was erased or moved
+  if (!k && lp && appPrefs.startFromLog === dKey(lp) && loggedDays[dKey(lp)] !== 'period') {
+    const starts = getPeriodRuns().map(r => r[0]).filter(x => x <= dKey(getToday()));
+    const far = x => Math.abs(daysBetween(lp, parseKey(x)));
+    k = starts.filter(x => far(x) <= 9).sort((a, b) => far(a) - far(b))[0] || starts.pop();
+  }
   if (!k) return;
   const undo = setCycleStart(k);
   toast('Your cycle dates now start from ' + fmtDate(parseKey(k)) + '.', () => {
@@ -2078,6 +2096,13 @@ function updateBanner() {
   // A positive test today or yesterday beats the calendar estimate.
   const opk = cur.late || (c.ovLogged && dOv <= 0) ? -1
     : [0, 1].findIndex(n => { const k = dKey(addDays(getToday(), -n)); return k >= dKey(lp) && (dailyLogs[k] || {}).opk === 'positive'; });
+
+  // A positive test well after the estimate means the real dates are later too.
+  // Ovulation can follow by about 2 days, and a test needs about 14 more.
+  const lastOpk = c.ovLogged ? null : Object.keys(dailyLogs).filter(k => dailyLogs[k].opk === 'positive' && k >= dKey(lp) && k <= dKey(getToday())).sort().pop();
+  const trust = lastOpk && daysBetween(ov, parseKey(lastOpk)) >= 1 ? addDays(parseKey(lastOpk), 16) : null;
+  const lateOvNote = trust && todayTs < ts0(trust) ? ' Your positive ovulation test on ' + fmtDate(parseKey(lastOpk)) + ' suggests ovulation came later than estimated' +
+    (daysBetween(parseKey(lastOpk), new Date(todayTs)) <= 1 ? ', so these may still be good days to try' : '') + '. A negative pregnancy test before about ' + fmtDate(trust) + ' may be too early to trust.' : '';
 
   if (newer && newer === appPrefs.dismissedCycleStart) {
     icon.textContent = '📅';
@@ -2141,6 +2166,8 @@ function updateBanner() {
     title.textContent = 'Tracking is active.';
     sub.textContent = 'Next period ~' + fmtDate(nextPeriod) + '. Fertile window ~' + fmtDate(fwStart) + '–' + fmtDate(ov) + '.';
   }
+
+  if (lateOvNote && opk < 0 && !newer && todayTs > ts0(ov)) sub.textContent += lateOvNote;
 
   const addPill = (label, cls) => {
     const p = document.createElement('div');
@@ -2281,12 +2308,11 @@ function renderCalendar() {
 }
 
 function toggleDay(y, m, d) {
-  const k = dKey(new Date(y, m, d)), lp = getLastPeriodDate();
+  const k = dKey(new Date(y, m, d));
   if (editMode !== 'erase' && loggedDays[k] !== editMode && k > dKey(getToday())) {
     toast('You can only mark days up to today.');
     return;
   }
-  const wasLogged = !!lp && loggedDays[dKey(lp)] === 'period';
   if (editMode === 'erase') {
     delete loggedDays[k];
   } else if (editMode === 'period') {
@@ -2296,7 +2322,7 @@ function toggleDay(y, m, d) {
     loggedDays[k] = loggedDays[k] === 'ovulation' ? undefined : 'ovulation';
     if (!loggedDays[k]) delete loggedDays[k];
   }
-  followCalendar(wasLogged);
+  followCalendar();
   refreshAll();
   saveState();
 }
@@ -2354,19 +2380,22 @@ function renderHistory() {
       ? `<div class="cycle-bar-wrap"><div class="cycle-bar" style="width:${Math.round((c.cycleLen/maxLen)*100)}px;max-width:80px;${c.skipped?'opacity:.4':''}"></div>${c.cycleLen} days</div>`
       : (c.cycleLen !== null ? c.cycleLen + ' days' : 'Current');
 
-    html += `<tr><td>${fmtDateFull(c.start)}</td><td>${c.pText}</td><td>${barHtml}</td><td>${badge}<br><button class="btn-ghost" style="font-size:11px" aria-label="${c.skipped ? 'Include' : 'Mark as atypical:'} cycle starting ${fmtDateFull(c.start)}" onclick="${c.skipped ? 'clearSkip' : 'openSkipModal'}('${c.key}')">${c.skipped ? 'Undo' : 'Mark atypical'}</button></td></tr>`;
+    html += `<tr><td>${fmtDateFull(c.start)}</td><td>${c.pText}</td><td>${barHtml}</td><td>${badge}<br><button class="btn-ghost" style="font-size:11px;white-space:nowrap" aria-label="${c.skipped ? 'Include' : 'Mark as atypical:'} cycle starting ${fmtDateFull(c.start)}" onclick="${c.skipped ? 'clearSkip' : 'openSkipModal'}('${c.key}')">${c.skipped ? 'Undo' : 'Mark atypical'}</button></td></tr>`;
   });
 
   if (avgLen) html += `</tbody></table></div><p class="avg-line" style="margin-top:10px">Your average cycle length: <strong>${avgLen} days</strong> (based on ${gaps.length} logged cycle${gaps.length===1?'':'s'}, excluding atypical and any outside 18–45 days)</p>`;
   else html += `</tbody></table></div><p class="avg-line" style="margin-top:10px">Log the start of your next period to see your average.</p>`;
+  const counted = new Set(runs.flatMap(x => x));
+  if (Object.keys(loggedDays).some(k => loggedDays[k] === 'period' && !counted.has(k)))
+    html += '<p class="source-note" style="margin-top:8px">Bleeding marked less than 14 days after a period began is treated as spotting, so it isn\'t listed as a cycle.</p>';
   container.innerHTML = html;
 
-  if (validLengths.length >= 2) {
+  const missed = cycles.filter(c => !c.skipped && c.cycleLen > 45);
+  if (validLengths.length >= 2 || missed.length) {
     insightsCard.style.display = 'block';
     const row = (cls, ic, text) => `<div class="phase-bar ph-${cls}"><i class="ti ti-${ic}"></i><div>${text}</div></div>`;
     // A gap over 45 days is more often a period nobody logged than one long cycle,
     // so ask about it instead of calling the cycles irregular.
-    const missed = cycles.filter(c => !c.skipped && c.cycleLen > 45);
     const minL = Math.min(...gaps), maxL = Math.max(...gaps), variation = maxL - minL;
     let insHtml = missed.map(c => row('follicular', 'info-circle', `<strong>${c.cycleLen} days between periods from ${fmtDate(c.start)}.</strong> Did you miss logging a period? If so, add it on the Calendar. If not, mention it to a doctor or nurse. It isn't counted in your average.`)).join('');
     if (gaps.length === 2 && variation <= 7)
@@ -2484,7 +2513,7 @@ function buildSummary() {
   return '<h1>Cycle summary</h1><p>Prepared ' + fmtDateFull(getToday()) + ' with Azalea. Self-reported data; written notes are not included.</p>' +
     '<h2>Averages</h2><p>Cycle length: ' + esc(val('cycleLen')) + ' days (' + from('cycleLen', s.src.cycle) + ')' + (gaps.length > 1 ? ', logged range ' + Math.min(...gaps) + '–' + Math.max(...gaps) : '') +
     '<br>Period length: ' + esc(val('periodLen')) + ' days (' + from('periodLen', s.src.period) + ')<br>Luteal phase: ' + esc(val('lutealLen')) + ' days (' + from('lutealLen', s.src.luteal) + ')</p>' +
-    (cur ? '<h2>Current cycle' + (cur.late ? ' (next period not logged yet)' : '') + '</h2><p>Last period entered: ' + fmtDateFull(getLastPeriodDate()) + '<br>Ovulation (' + (cur.view.ovLogged ? 'logged' : 'estimated') + '): ' + fmtDateFull(cur.view.ov) + '<br>Next period (estimated): ' + fmtDateFull(cur.view.nextPeriod) + '</p>' : '') +
+    (cur ? '<h2>Current cycle' + (cur.late ? ' (next period not logged yet)' : '') + '</h2><p>Last period entered: ' + fmtDateFull(getLastPeriodDate()) + '<br>Ovulation (' + (cur.view.ovLogged ? 'logged' : 'estimated') + '): ' + fmtDateFull(cur.view.ov) + '<br>Next period (estimated): ' + fmtDateFull(cur.view.nextPeriod) + (cur.lateDays > 0 ? ' (' + plural(cur.lateDays, 'day') + ' ago, none logged since)' : '') + '</p>' : '') +
     '<h2>Logged cycles</h2>' + (rows.length ? table(['Start', 'Period', 'Cycle length', 'Ovulation logged', 'Note'], rows) : '<p>None logged.</p>') +
     (logs.length ? '<h2>Temperature, ovulation tests and cervical mucus</h2>' + table(['Date', 'BBT', 'OPK', 'Mucus'], logs) : '') +
     '<p style="margin-top:12pt">This app provides estimates based on average cycle patterns and is not a medical device.</p>';
@@ -2504,7 +2533,7 @@ const CHANGELOG = [
   { v: '1.2.0', items: [
     'A late period stays "late" until you enter a new one. The app no longer moves on to a new fertile window by itself.',
     'Marking, moving or erasing a period on the Calendar now updates your dates automatically, with an undo.',
-    'A positive ovulation test now changes the advice at the top of the Tracker.',
+    'A positive ovulation test now changes the advice on the Tracker, including when a pregnancy test can be trusted.',
     'The Calendar shows both your expected period and your test day when they fall on the same date.',
     'Fixed: typing a date by hand could blank your results, and temperatures like 97,8 were misread from a backup.',
     'Turning reminders off while offline now deletes your details from the server once you are back online.',
@@ -3034,7 +3063,8 @@ function computeSchedules() {
     if (notifPrefs.testDate)
       items.push({ tag: 'test-date' + id, t: at(c.testDate, '07:00'),
         title: 'You can take a pregnancy test',
-        body: "If your period hasn't started, a test may be able to detect pregnancy from today." + est });
+        body: "If your period hasn't started, a test may be able to detect pregnancy from today." + est +
+          (!i && Object.keys(dailyLogs).some(k => dailyLogs[k].opk === 'positive' && k > dKey(c.ov) && !c.ovLogged) ? ' If you ovulated later than estimated, an early negative may not be reliable.' : '') });
     if (notifPrefs.periodSoon)
       items.push({ tag: 'period-soon' + id, t: at(addDays(c.nextPeriod, -1), '08:00'),
         title: 'Period expected tomorrow',

@@ -14,7 +14,11 @@ How to add an entry is in [CLAUDE.md](CLAUDE.md), section 12.
 - Marking, moving or erasing a period on the Calendar updates your dates by
   itself, with an undo. A start date you only typed in is added to History when
   the next period arrives.
-- A positive ovulation test (today or yesterday) leads the Tracker banner.
+- A positive ovulation test (today or yesterday) leads the Tracker banner. If it
+  came later than estimated, the app says how long an early negative pregnancy
+  test may be unreliable.
+- Bleeding less than 14 days after a period began counts as spotting, not a new
+  cycle.
 - The Calendar shows the expected period and the test day together when they fall
   on the same date, and a ring marks predicted ovulation.
 - Only days up to today can be marked.
