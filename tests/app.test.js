@@ -27,7 +27,7 @@ eq('due day',T(mk('2026-06-29','2026-06-01')),/expected around today/);eq('due s
 eq('late 3',T(mk('2026-07-02','2026-06-01')),/expected 3 days ago/);
 eq('ll12 due: test later',Su(mk('2026-06-29','2026-06-01',{ll:12})),/earliest reliable day to test is Jul 1/);
 eq('results agree w/ banner',(a=>a.els['r-test'].textContent)(mk('2026-06-29','2026-06-01')),'Jun 29');
-eq('next fertile labelled',Su(mk('2026-07-09','2026-06-01')),/assume your last period/);
+eq('9+ days late stays late',T(mk('2026-07-09','2026-06-01')),/expected 10 days ago/);eq('late advice',Su(mk('2026-07-09','2026-06-01')),/pregnancy test.*doctor or nurse/);
 eq('stale',T(mk('2026-07-28','2026-06-01')),/out of date/);
 eq('day1',T(mk('2026-06-01','2026-06-01')),/currently on your period/);
 eq('short cycle',Su(mk('2026-06-03','2026-06-01',{cl:21,ll:20})),/^(?!.*-\d+ day)/);
@@ -56,4 +56,49 @@ b=im('hello');eq('junk',b.run('__a[0]'),/Nothing was imported/);
 b=im('[SKIPPED_CYCLES]\ncycle_start,reason\n2026-06-01,<img src=x onerror=alert(1)>\n[CYCLE_DAYS]\ndate,type\n2026-06-01,period\n');eq('xss',b.run("skippedCycles['2026-06-01']+/<img/.test(document.getElementById('history-content').innerHTML)"),'otherfalse');
 for(const s of ['null','[]','{bad','{"loggedDays":5,"appPrefs":null,"inputs":7}','{"skippedCycles":{"2026-06-01":{}},"loggedDays":{"2026-06-01":"period"},"appPrefs":{"landingTab":"zzz"}}']){try{const c=load(F,{'azalea-fertility-v1':s});p++;}catch(e){f++;console.log('FAIL corrupt',s,e.message)}}
 eq('summary excludes notes',/cramps/.test(a.run('buildSummary()')),false);
+// ── round 1 fixes ──
+const set=(a,c)=>a.run(c);const lpOf=a=>a.els.lastPeriod.value,tap=(a,k)=>{const[y,m,d]=k.split('-').map(Number);set(a,`toggleDay(${y},${m-1},${d})`)};
+const day=(a,k)=>JSON.parse(set(a,`JSON.stringify(getDayInfo(parseKey('${k}'),cyclesUntil(parseKey('${k}'))))`));
+a=mk('2026-03-10','2026-03-01');eq('due day shows period and test',[day(a,'2026-03-29').predicted,day(a,'2026-03-29').alsoTest],['period',true]);eq('future cycles still shown',day(a,'2026-04-12').predicted,'ovulation');
+a=mk('2026-04-07','2026-03-01');eq('late: no invented fertile days',[day(a,'2026-04-07').predicted,day(a,'2026-04-12').predicted,day(a,'2026-03-29').predicted],[null,null,'period']);
+// the calendar leads
+a=mk('2026-04-07','2026-03-01');tap(a,'2026-04-07');eq('follow',lpOf(a),'2026-04-07');eq('previous start kept',set(a,"loggedDays['2026-03-01']"),'period');
+tap(a,'2026-04-07');eq('erased start goes back',lpOf(a),'2026-03-01');tap(a,'2026-04-05');eq('moved start',lpOf(a),'2026-04-05');tap(a,'2026-04-04');eq('earlier day joins',lpOf(a),'2026-04-04');
+a=mk('2026-04-07','2026-03-01');tap(a,'2026-04-06');set(a,'toastUndo()');eq('follow undo',[lpOf(a),set(a,'Object.keys(loggedDays)')],['2026-03-01',['2026-04-06']]);eq('undone start offered in banner',Su(a),/starting Apr 6, but your dates still start from Mar 1/);
+a=mk('2026-03-10','2026-03-01');tap(a,'2026-03-20');eq('no future logging',set(a,'Object.keys(loggedDays).length'),0);tap(a,'2026-02-01');eq('backfilling keeps start',lpOf(a),'2026-03-01');
+a=mk('2026-03-10','');set(a,'hasCalculated=false');tap(a,'2026-03-08');eq('first log starts predictions',[lpOf(a),set(a,'hasCalculated')],['2026-03-08',true]);
+// half-typed and future dates
+a=mk('2026-03-10','2026-03-01');for(const v of ['0002-03-02','','2026-03-25']){a.els.lastPeriod.value=v;set(a,"onInputChange('lastPeriod')");eq('typed '+v+' changes nothing',[set(a,'hasCalculated'),JSON.parse(a.store['azalea-fertility-v1']||'{"inputs":{"lastPeriod":"2026-03-01"}}').inputs.lastPeriod],[true,'2026-03-01'])}
+// ovulation tests
+a=mk('2026-03-12','2026-03-01');set(a,"dailyLogs['2026-03-12']={opk:'positive'};refreshAll()");eq('opk today',T(a)+Su(a),/positive today.*today and tomorrow/);a.today('2026-03-13');set(a,'refreshAll()');eq('opk yesterday',T(a),/positive yesterday/);a.today('2026-03-14');set(a,'refreshAll()');eq('opk old',T(a),/fertile window/);
+// reminders
+const sch=(today,lp,o)=>{const x=mk(today,lp,o);set(x,"Date.now=()=>getToday().getTime()");return JSON.parse(set(x,'JSON.stringify(computeSchedules())'))};
+const when=(l,t)=>l.filter(i=>i.tag.startsWith(t)).map(i=>{const d=new Date(i.t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+d.getHours()});
+let l=sch('2026-03-02','2026-03-01');eq('reminder days',[when(l,'fertile'),when(l,'ovulation'),when(l,'test'),when(l,'period')],[['2026-03-10 8','2026-04-07 8'],['2026-03-15 8','2026-04-12 8'],['2026-03-29 7','2026-04-26 7'],['2026-03-28 8','2026-04-25 8']]);
+eq('no dates in cycle tags',l.filter(i=>/\d{4}/.test(i.tag)).length,0);eq('late: no fertile reminders',sch('2026-04-07','2026-03-01').length,0);
+l=sch('2026-10-20','2026-10-18');eq('reminders across clock change',when(l,'ovulation'),['2026-11-01 8','2026-11-29 8']);
+l=sch('2026-03-20','2026-03-01',{log:{'2026-03-18':'ovulation'}});eq('logged ovulation moves test',when(l,'test')[0],'2026-04-01 7');
+// backups
+b=im('[DAILY_LOGS]\ndate;mucus;bbt;energy;notes\n2026-06-02;;97,8;;\n2026-06-03;;36,6;;');eq('decimal comma',[b.run("dailyLogs['2026-06-02'].bbt"),b.run("dailyLogs['2026-06-03'].bbt")],['97.8','97.9']);
+b=im('[DAILY_LOGS]\ndate,mucus,bbt,energy,notes\n2026-06-02,dry,,,"Booked\ndate; next Tuesday"\n');eq('note with date;',b.run("dailyLogs['2026-06-02'].notes"),'Booked\ndate; next Tuesday');
+b=im('[NOTIFICATIONS]\nkey,value\nenabled,true\nbbt,true\n[INPUTS]\nkey,value\nlastPeriod,2027-05-05\n');eq('import leaves reminders and future date alone',[b.run('notifPrefs.enabled'),b.run('notifPrefs.bbt'),lpOf(b)],[false,true,'']);
+// two tabs editing the same day
+a=mk('2026-06-10','2026-06-01');set(a,"loadLogForm('2026-06-10');dailyLogs['2026-06-10']={opk:'negative',bbt:'97.5'}");a.els['notes-input'].value='hi';set(a,'saveDailyLog()');eq('other tab kept',sorted('['+set(a,"JSON.stringify(dailyLogs['2026-06-10'])")+']'),sorted('[{"opk":"negative","bbt":"97.5","notes":"hi"}]'));
+set(a,"loadLogForm('2026-06-10')");a.els['notes-input'].value='';set(a,'saveDailyLog()');eq('field can be cleared',set(a,"dailyLogs['2026-06-10'].notes===undefined"),true);
+// insights
+const ins=(...st)=>{const x=mk('2026-12-20',st[st.length-1],{log:P(...st)});return x.els['insights-content'].innerHTML};
+eq('missed period asked',ins('2026-08-01','2026-08-29','2026-11-06','2026-12-04'),/^(?!.*High variation).*69 days between periods/s);eq('two cycles',ins('2026-10-09','2026-11-06','2026-12-04'),/Two cycles so far: 28 and 28/);eq('three regular',ins('2026-09-11','2026-10-09','2026-11-06','2026-12-04'),/Regular so far/);
+// random taps: whatever is pressed, these must always hold
+{let seed=7;const rnd=n=>(seed=(seed*1103515245+12345)%2147483648)%n,D=n=>new Date(Date.UTC(2026,0,1+n)).toISOString().slice(0,10);let broke='';
+for(let run=0;run<25&&!broke;run++){let n=60+rnd(300);const x=mk(D(n),rnd(3)?D(n-rnd(50)):'');const did=[];
+for(let i=0;i<40&&!broke;i++){const c=['tap','tap','tap','erase','ov','next','started','undo','type','accept'][rnd(10)],k=D(n-rnd(45)+2);did.push(c+' '+k);
+if(c==='tap'||c==='erase'||c==='ov'){set(x,`editMode='${{tap:'period',erase:'erase',ov:'ovulation'}[c]}'`);tap(x,k);set(x,"editMode='period'")}
+else if(c==='next'){n+=1+rnd(20);x.today(D(n));set(x,'refreshAll()')}else if(c==='started')set(x,'periodStartedToday()');else if(c==='undo')set(x,'typeof toastUndo==="function"&&toastUndo()');
+else if(c==='type'){x.els.lastPeriod.value=k;set(x,"onInputChange('lastPeriod')");if(k>D(n))x.els.lastPeriod.value=set(x,'lastGoodLp')}else if(set(x,'pendingCycleStart()'))set(x,'acceptCycleStart(pendingCycleStart())');
+const today=D(n),cur=JSON.parse(set(x,'JSON.stringify((c=>c&&{late:c.late,ld:c.lateDays,lp:dKey(c.view.lp),ov:dKey(c.view.ov),np:dKey(c.view.nextPeriod),td:dKey(c.view.testDate)})(hasCalculated?getCurrentCycle():null))')),txt=T(x)+Su(x);
+if(/NaN|undefined|Invalid/.test(txt+x.els['history-content'].innerHTML))broke='bad text';
+else if(cur){if(cur.late!==(today>=cur.np))broke='late flag';else if(cur.lp>today)broke='future start';else if(cur.late&&/fertile window\.|luteal|on your period/.test(txt))broke='claims after late';else if(day(x,cur.ov).predicted!=='ovulation'&&day(x,cur.ov).predicted!=='period')broke='calendar ovulation';else if(!cur.late&&day(x,cur.np).predicted!=='period')broke='calendar next period'}
+if(Object.keys(JSON.parse(set(x,'JSON.stringify(loggedDays)'))).some(q=>q>today))broke='future log';
+if(broke)broke+=' run '+run+' today '+today+': '+did.slice(-6).join(', ')+' '+JSON.stringify(cur)+' '+txt}}
+eq('random taps',broke,'')}
 const zone=process.env.TZ||'system timezone';console.log(zone+':',p,'passed',f,'failed');process.exit(f);

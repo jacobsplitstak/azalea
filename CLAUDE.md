@@ -57,9 +57,12 @@ and wants a clear, honest tool to time it well.
 
 ### How dates flow (read before touching predictions)
 - `getCycleData()` gives the cycle starting at the "last period" input.
-- `getCurrentCycle()` gives the cycle to show today. If the predicted period date
-  has passed with nothing entered, `late` is true and the view stays on the cycle
-  that just ended. **Never tell the user a predicted period has happened.**
+- `getCurrentCycle()` gives the cycle to show today: always the one that began
+  with the last period entered. Once the next is due, `late` stays true until the
+  user enters one. **Never tell the user a predicted period has happened**, and
+  never roll on to an invented cycle: a late period can mean pregnancy.
+- Logged days lead. `followCalendar()` keeps the "last period" date in step with
+  Calendar edits, so the two can't disagree.
 - `refreshAll()` redraws everything. Call it after any change to inputs or logs,
   so the banner, cards, calendar and reminders can't disagree.
 - `addDays()` uses calendar dates. Never add multiples of 24 hours: it breaks
@@ -202,3 +205,22 @@ When releasing:
    of the `CHANGELOG` array. That shows "Azalea was updated" once to each user.
 3. Bump `CACHE_VERSION` in `service-worker.js` if any cached file changed.
 4. Run both test suites, then push `main`.
+
+Keep entries short. Check today's date with `date` first.
+
+## 13. Test rounds (owner's protocol, shared with SPLITSTAK and MahmJong)
+
+Use this for a big change or when asked for a full test.
+
+1. **Test.** Several agents with different jobs: QA (random taps, bad input),
+   design and accessibility, data and reminders, and beginner play-throughs.
+   They report only. Keep briefs tight, since agents use a lot of the plan.
+   They must never contact the live reminder server.
+2. **Fix.** Confirm each finding, then fix all real ones before testing again.
+   Keep a findings list so nothing is lost if a usage limit cuts a round off;
+   after an interruption, fix what is already known before testing more.
+3. **Circle check.** If an area was patched in the last two rounds, don't patch
+   it a third time. Simplify it or add an automated test.
+4. **Repeat** until a round comes back clean.
+
+Stay on purpose (section 1). Explain results to the owner in plain words.

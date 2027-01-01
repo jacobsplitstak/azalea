@@ -6,7 +6,36 @@ features the middle one, and anything that breaks saved data or backups the firs
 
 How to add an entry is in [CLAUDE.md](CLAUDE.md), section 12.
 
-## Reminder server 1.1.0 — Not yet deployed
+## 1.2.0 — Unreleased
+
+### Changed
+- A late period stays late until you enter a new one. The app used to move on to
+  an estimated new fertile window after about 9 days, which could hide a pregnancy.
+- Marking, moving or erasing a period on the Calendar updates your dates by
+  itself, with an undo. A start date you only typed in is added to History when
+  the next period arrives.
+- A positive ovulation test (today or yesterday) leads the Tracker banner.
+- The Calendar shows the expected period and the test day together when they fall
+  on the same date, and a ring marks predicted ovulation.
+- Only days up to today can be marked.
+- History says "Start only" instead of "1 day", asks about gaps over 45 days
+  instead of calling them irregular, and needs three cycles to say "regular".
+- Larger tap targets, and very large text no longer gets cut off.
+
+### Fixed
+- Typing the year of your last period could blank your results.
+- Importing a backup misread temperatures like 97,8, damaged accented letters
+  saved by Excel, and failed if a note contained a line starting "date;".
+- Saving a daily log could overwrite changes made in another tab.
+- "Clear all data" could do nothing if offline support hadn't loaded.
+
+### Security and privacy
+- Turning reminders off while offline now deletes the server copy later.
+- Importing a backup no longer turns reminders on or off.
+- Reminder records no longer contain the start date of your period.
+- The app no longer touches the offline files of other apps on the same address.
+
+## Reminder server 1.1.0 — 2026-12-31
 
 - Checks every 2 minutes and reads only due records, to stay inside Cloudflare's
   free daily limits. Every-minute checks ran out around 16:40 UTC.

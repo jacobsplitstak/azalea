@@ -7,7 +7,7 @@
 //   - Cache-first for static assets (icon, etc.)
 // Bump CACHE_VERSION any time the cached asset list changes.
 
-const CACHE_VERSION = 'azalea-v5';
+const CACHE_VERSION = 'azalea-v6';
 const PRECACHE = [
   './',
   './index.html',
@@ -47,7 +47,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_VERSION).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('azalea-') && k !== CACHE_VERSION).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -132,7 +132,8 @@ self.addEventListener('notificationclick', (event) => {
   event.waitUntil((async () => {
     const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const client of all) {
-      if ('focus' in client) {
+      // Other apps can share this web address; only bring Azalea forward.
+      if ('focus' in client && client.url.startsWith(self.registration.scope)) {
         try { await client.focus(); return; } catch (e) {}
       }
     }
