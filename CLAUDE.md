@@ -107,7 +107,8 @@ v1: ACOG, Mayo Clinic, Cleveland Clinic, NHS, NEJM (Wilcox et al. 1995 for
 the fertile window method), Harvard (Chavarro et al. for the fertility diet),
 WHO, AUA, NIMH, FDA, peer-reviewed journals (Fertil Steril, Human
 Reproduction, Andrology). Do not add unsourced advice. Do not cite blogs,
-influencer content, or commercial fertility brands as primary sources.
+influencer content, or commercial fertility brands as primary sources. Exception:
+a test maker's instructions may be cited for what its own results mean.
 
 ### d. Predicted vs logged
 A foundational UX principle. Anything the app *predicted* from inputs must
@@ -124,18 +125,28 @@ This app must always be clear that:
 - The app is not a medical device — the footer disclaimer must stay.
 
 ### f. Calculation methods (do not change without a source)
-- **Ovulation day**, best source first: a day the user logged; else the day after
-  the first positive OPK (Johnson 2018), if within 7 days of the estimate; else
-  next period − typical luteal. "Luteal" here means days from ovulation to the
-  next period: 13, or 12 for cycles ≤ 25 days and 14 for ≥ 32 (Johnson 2018, 949
-  women; Bull 2019, 612,613 cycles). Not 14 for everyone: that runs early.
-- **Fertile window** = 5 days before ovulation through ovulation day (Wilcox
-  1995), plus 3 days if ovulation is only estimated, 1 if it came from an OPK.
+- **Ovulation day**, best source first:
+  1. A day the user logged.
+  2. The day after the first Peak or positive test (Behre 2000, Johnson 2018).
+  3. Mucus and temperature, moving the estimate part of the way: 80% toward the
+     last egg-white day, 70% toward the day before a lasting temperature rise, or
+     55% + 35% with both (Stanford 2020, Yong 1989). Mucus alone only moves later.
+  4. Next period − typical luteal. "Luteal" means days from ovulation to the next
+     period: 13, or 12 for cycles ≤ 25 days and 14 for ≥ 32 (Johnson 2018, 949
+     women; Bull 2019, 612,613 cycles). Not 14 for everyone: that runs early.
+- **Reach:** 2 and 3 only count within 7 days of the estimate, or 10 if cycles vary.
+- **Fertile window** = 5 days before ovulation through ovulation day (Wilcox 1995),
+  plus 3 days if only estimated, 2 from body signs, 1 from a test. If recent cycles
+  differ by more than 7 days and nothing better is known: 7 before to 5 after.
+- **High test or egg-white mucus** today or yesterday opens the window, or keeps it
+  open 2 more days. It never moves the ovulation day or hides a late period.
 - **Personal averages** lean on typical values while data is thin: cycle length
-  counts 29 days as one extra cycle and limits outliers to 7 days from the
-  median; luteal counts the typical value as two extra cycles.
+  counts 29 days as one extra cycle and limits outliers (and the 29) to 7 days from
+  the median; luteal counts the typical value as two extra cycles.
+- **Periods:** two bleeds starting under 18 days apart are one period and one spell
+  of spotting. Gaps of 46–60 days count only if most gaps are that long.
 - **Earliest pregnancy test** = ovulation day + 14 days (ACOG, NHS).
-- A positive OPK far from the estimate never moves dates: it may be a false surge
+- A positive or Peak test far from the estimate never moves dates: it may be a false surge
   or an early pregnancy, and must not hide a late period.
 - **Normal cycle range** = 21–35 days (ACOG, WHO). Short < 24, long > 35
   used for History badge thresholds.
@@ -183,6 +194,7 @@ service-worker.js       offline + notifications
 manifest.json, icons/   install details
 index.html              redirect to the app
 tests/app.test.js       app logic tests
+tests/maths.test.js     every calculation, checked against a second version
 push-server/            Cloudflare Worker, with tests in test/
 message (1).txt         original chat that shaped v1; keep for context
 ```
@@ -192,7 +204,7 @@ message (1).txt         original chat that shaped v1; keep for context
 - Preview: serve the folder over http (the service worker needs it), then open
   `fertility-tracker.html`. Turning on notifications in a preview registers with
   the **live** reminder server, so stub it or leave them off.
-- Test: `node tests/app.test.js`, and `npm test` inside `push-server`.
+- Test: `node tests/app.test.js`, `node tests/maths.test.js`, and `npm test` inside `push-server`.
 - The app is live on GitHub Pages at https://jacobsplitstak.github.io/azalea/.
   **Pushing `main` publishes to users.** The Worker deploys separately with
   `npm run deploy` in `push-server`.
@@ -213,7 +225,7 @@ When releasing:
 2. In `fertility-tracker.html`, set `APP_VERSION` and add a short entry at the top
    of the `CHANGELOG` array. That shows "Azalea was updated" once to each user.
 3. Bump `CACHE_VERSION` in `service-worker.js` if any cached file changed.
-4. Run both test suites, then push `main`.
+4. Run all three test suites, then push `main`.
 
 Keep entries short. Check today's date with `date` first.
 

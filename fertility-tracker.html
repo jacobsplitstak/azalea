@@ -643,6 +643,11 @@ body[data-theme="dark"] .cal-day.predicted-only { background: transparent; }
 .reset-link { background: none; border: none; color: var(--accent); font-size: 11px; font-weight: 500; cursor: pointer; padding: 4px 0 0; text-decoration: underline; text-underline-offset: 2px; font-family: var(--font-sans); display: inline-block; }
 .reset-link:hover { color: var(--accent-text); }
 
+.opk-kind { font-size: 12px; color: var(--color-text-secondary); margin: 6px 0 5px; }
+.opk-row { display: flex; gap: 6px; flex-wrap: wrap; }
+@media (max-width: 360px) { .opk-row { gap: 4px; } .opk-row .mode-btn { padding: 6px 4px; font-size: 11px; } }
+.opk-row .mode-btn strong { display: block; font-weight: 600; font-size: 13px; }
+
 /* ── OPK STEPS ── */
 .opk-step { display: flex; gap: 9px; margin-bottom: 8px; align-items: flex-start; }
 .opk-num { width: 21px; height: 21px; border-radius: 50%; background: var(--accent); color: var(--accent-on); font-size: 11px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
@@ -858,7 +863,7 @@ input[type=time] { width: auto; padding: 6px 10px; border: 0.5px solid var(--col
             <div class="metric"><div class="val" id="r-test">—</div><div class="lbl">Est. earliest test</div></div>
           </div>
           <div id="phase-timeline"></div>
-          <p class="source-note" style="margin-top:7px">Pregnancy is possible from 5 days before ovulation through ovulation day (Wilcox et al., NEJM). Ovulation often comes later than a calendar estimate (Johnson et al., 2018), so Azalea keeps the window open up to 3 extra days. Test date = 14 days after ovulation (ACOG, NHS).</p>
+          <p class="source-note" style="margin-top:7px">Pregnancy is possible from 5 days before ovulation through ovulation day (Wilcox et al., NEJM). Ovulation often comes later than a calendar estimate (Johnson et al., 2018), so Azalea keeps the window open a few extra days. Test date = 14 days after ovulation (ACOG, NHS).</p>
         </div>
 
         <!-- DAILY SYMPTOM LOG (optional, always visible) -->
@@ -867,7 +872,7 @@ input[type=time] { width: auto; padding: 6px 10px; border: 0.5px solid var(--col
             <i class="ti ti-notebook"></i>
             <h3>Daily log</h3>
           </div>
-          <p class="helper">Optional. Egg-white mucus, a positive OPK or a temperature rise can help you spot ovulation. These notes don't change the app's estimates.</p>
+          <p class="helper">Optional. Ovulation tests, mucus and waking temperature all help Azalea work out your dates. Tests help the most. Mood and notes are just for you.</p>
 
           <div style="margin-bottom:14px">
             <label for="log-date">Day</label>
@@ -884,13 +889,20 @@ input[type=time] { width: auto; padding: 6px 10px; border: 0.5px solid var(--col
             </div>
           </div>
 
-          <div style="margin-bottom:14px" role="group" aria-label="OPK result">
-            <label>OPK (ovulation test) result</label>
-            <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <div style="margin-bottom:14px" role="group" aria-label="Ovulation test result">
+            <label>Ovulation test (OPK) result</label>
+            <p class="opk-kind" id="opk-kind-3">Tests that show Low, High or Peak (such as Clearblue Advanced Digital)</p>
+            <div class="opk-row" role="group" aria-labelledby="opk-kind-3">
+              <button class="mode-btn" data-opk="low" onclick="selOpk(this,'low')"><strong>Low</strong>Empty circle</button>
+              <button class="mode-btn" data-opk="high" onclick="selOpk(this,'high')"><strong>High</strong>Flashing smiley</button>
+              <button class="mode-btn" data-opk="peak" onclick="selOpk(this,'peak')"><strong>Peak</strong>Solid smiley</button>
+            </div>
+            <p class="opk-kind" id="opk-kind-2">Test strips, or tests with only one smiley</p>
+            <div class="opk-row" role="group" aria-labelledby="opk-kind-2">
               <button class="mode-btn" data-opk="negative" onclick="selOpk(this,'negative')">Negative</button>
               <button class="mode-btn" data-opk="positive" onclick="selOpk(this,'positive')">Positive</button>
             </div>
-            <p id="opk-note" class="small-note" style="display:none;margin-top:6px">A positive means your hormone surge was detected. Ovulation often follows within about 2 days, so today and tomorrow are good days to try. It doesn't confirm that ovulation happened. (ASRM, FDA)</p>
+            <p id="opk-note" class="small-note" role="status" style="display:none;margin-top:6px"></p>
           </div>
 
           <div style="margin-bottom:14px">
@@ -952,7 +964,7 @@ input[type=time] { width: auto; padding: 6px 10px; border: 0.5px solid var(--col
             </div>
             <div class="field-row">
               <div class="label-row"><label for="cycleLen">Cycle length (days)</label><button class="help-link" aria-label="What is cycle length?" onclick="toggleHelp('h-cl')">?</button></div>
-              <input type="number" id="cycleLen" value="29" min="21" max="40" onchange="onInputChange('cycleLen')">
+              <input type="number" id="cycleLen" value="29" min="18" max="60" onchange="onInputChange('cycleLen')">
               <button class="reset-link" id="reset-cycleLen" style="display:none" onclick="resetOverride('cycleLen')">↺ Use logged average</button>
               <div id="h-cl" class="field-help">Days from Day 1 of one period to the day before the next. Updates automatically when you log periods on the calendar. With only a few cycles logged, it leans slightly toward the typical 29 days, because one odd cycle can mislead.</div>
             </div>
@@ -1275,7 +1287,7 @@ input[type=time] { width: auto; padding: 6px 10px; border: 0.5px solid var(--col
 // ══════════════════════════════════════════════
 //  STATE
 // ══════════════════════════════════════════════
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.3.0';
 const DAY = 86400000;
 const DN  = ['Su','Mo','Tu','We','Th','Fr','Sa'];
 let calYear, calMonth, editMode = 'period';
@@ -1306,8 +1318,19 @@ const SKIP_REASONS = {
   loss: 'Pregnancy loss', other: 'Other'
 };
 const MUCUS_LABELS  = { dry: 'Dry', sticky: 'Sticky', creamy: 'Creamy', eggwhite: 'Egg-white' };
+// Low / High / Peak is how tests that also read estrogen report (Clearblue Advanced).
+// High = estrogen rising, before the surge. Peak and positive both mean the LH surge.
+const OPK_LABELS = { negative: 'negative', positive: 'positive', low: 'Low', high: 'High', peak: 'Peak' };
+const OPK_NOTES = {
+  low: 'Low means no hormone rise yet. Keep testing once a day.',
+  high: 'High means your estrogen is rising, so your fertile days have likely begun. Keep testing once a day until you see Peak. Some cycles go from Low straight to Peak.',
+  peak: 'Peak means your LH surge was found. Ovulation usually follows within 1–2 days, so today and tomorrow are your best days to try. You can stop testing for this cycle. It doesn\'t confirm that ovulation happened.',
+  negative: 'No surge found today. Keep testing once a day.',
+  positive: 'Positive means your LH surge was found. Ovulation usually follows within 1–2 days, so today and tomorrow are good days to try. It doesn\'t confirm that ovulation happened.'
+};
+function isSurge(k) { const v = (dailyLogs[k] || {}).opk; return v === 'positive' || v === 'peak'; }
 const ENERGY_LABELS = { high: 'High energy', medium: 'Normal energy', low: 'Low energy', 'mood-up': 'Good mood', 'mood-down': 'Low mood' };
-const LIMITS = { cycleLen: [21, 40, 29], periodLen: [2, 10, 5], lutealLen: [8, 20, 13] };
+const LIMITS = { cycleLen: [18, 60, 29], periodLen: [2, 10, 5], lutealLen: [8, 20, 13] };
 
 let notifPrefs = {
   enabled:       false,
@@ -1365,7 +1388,7 @@ function loadState() {
       if (!parseKey(k) || !isObj(e)) return;
       // One-time migration: any BBT stored in Celsius (< 50) → Fahrenheit.
       const v = parseFloat(e.bbt);
-      if (Number.isFinite(v) && v < 50) e.bbt = (v * 9/5 + 32).toFixed(1);
+      if (Number.isFinite(v) && v < 50) e.bbt = String(+(v * 9/5 + 32).toFixed(2));
       dailyLogs[k] = e;
     });
   }
@@ -1484,7 +1507,7 @@ function readCycleInputs() {
   const pl = parseInt(document.getElementById('periodLen').value, 10);
   const ll = parseInt(document.getElementById('lutealLen').value, 10);
   return {
-    cl: Number.isFinite(cl) ? Math.max(21, Math.min(40, cl)) : 29,
+    cl: Number.isFinite(cl) ? Math.max(18, Math.min(60, cl)) : 29,
     pl: Number.isFinite(pl) ? Math.max(2,  Math.min(10, pl)) : 5,
     ll: Number.isFinite(ll) ? Math.max(8,  Math.min(20, ll)) : 13,
   };
@@ -1661,7 +1684,12 @@ function selMucus(el, v)  { mucusSel  = pickOne('.mucus-opt', 'selected', el, mu
 function selEnergy(el, v) { energySel = pickOne('[data-energy]', 'active-period', el, energySel, v); }
 function selOpk(el, v) {
   opkSel = pickOne('[data-opk]', 'active-period', el, opkSel, v);
-  document.getElementById('opk-note').style.display = opkSel === 'positive' ? 'block' : 'none';
+  renderOpkNote();
+}
+function renderOpkNote() {
+  const el = document.getElementById('opk-note');
+  el.textContent = OPK_NOTES[opkSel] || '';
+  el.style.display = opkSel ? 'block' : 'none';
 }
 ['bbt-input', 'notes-input'].forEach(id => document.getElementById(id).addEventListener('input', () => {
   logDirty = true;
@@ -1720,7 +1748,7 @@ function loadLogForm(k) {
   document.querySelectorAll('[data-opk]').forEach(b => b.classList.toggle('active-period', b.dataset.opk === opkSel));
   document.getElementById('bbt-input').value = e.bbt || '';
   document.getElementById('notes-input').value = e.notes || '';
-  document.getElementById('opk-note').style.display = opkSel === 'positive' ? 'block' : 'none';
+  renderOpkNote();
   document.getElementById('bbt-error').style.display = 'none';
   logDirty = false;
   syncAria();
@@ -1747,7 +1775,7 @@ function renderLogs() {
   document.getElementById('logs-card').style.display = keys.length ? 'block' : 'none';
   document.getElementById('log-list').innerHTML = keys.slice(0, logsShown).map(k => {
     const e = dailyLogs[k];
-    const bits = [MUCUS_LABELS[e.mucus] && MUCUS_LABELS[e.mucus] + ' mucus', e.opk && 'OPK ' + e.opk, e.bbt && e.bbt + ' °F', ENERGY_LABELS[e.energy], e.notes].filter(Boolean);
+    const bits = [MUCUS_LABELS[e.mucus] && MUCUS_LABELS[e.mucus] + ' mucus', e.opk && 'ovulation test ' + (OPK_LABELS[e.opk] || e.opk), e.bbt && e.bbt + ' °F', ENERGY_LABELS[e.energy], e.notes].filter(Boolean);
     return `<li><div><strong>${fmtDateFull(parseKey(k))}</strong><br>${bits.map(esc).join(' · ')}</div><button class="btn-ghost" aria-label="Edit log for ${fmtDateFull(parseKey(k))}" onclick="editLog('${k}')">Edit</button></li>`;
   }).join('');
   document.getElementById('logs-more').style.display = keys.length > logsShown ? '' : 'none';
@@ -1760,19 +1788,37 @@ function getPeriodRuns() {
   const keys = Object.keys(loggedDays)
     .filter(k => loggedDays[k] === 'period' && parseKey(k))
     .sort();
-  if (!keys.length) return [];
-  let runs = [], run = [keys[0]];
-  for (let i = 1; i < keys.length; i++) {
-    const prev = parseKey(run[run.length-1]), cur = parseKey(keys[i]);
-    // One or two unlogged days inside a period are a missed tap, not a new cycle.
-    if (daysBetween(prev, cur) <= 3) run.push(keys[i]);
-    // Bleeding again within two weeks of the start is spotting, not a new cycle.
-    else if (daysBetween(parseKey(run[0]), cur) < 14) continue;
-    else { runs.push(run); run = [keys[i]]; }
-  }
-  runs.push(run);
+  const bleeds = [], runs = [];
+  // One or two unlogged days inside a period are a missed tap, not a new bleed.
+  keys.forEach(k => {
+    const b = bleeds[bleeds.length - 1];
+    if (b && daysBetween(parseKey(b[b.length - 1]), parseKey(k)) <= 3) b.push(k); else bleeds.push([k]);
+  });
+  // Two bleeds that start under 18 days apart can't both be periods: one is spotting,
+  // often around ovulation. Keep the clearly longer one. If they are alike, keep the
+  // first, unless the second fits the usual cycle length better by more than 5 days.
+  const gap = (a, b) => daysBetween(parseKey(a[0]), parseKey(b[0]));
+  const lp = getLastPeriodDate(), lk = lp && dKey(lp);
+  const laterIsPeriod = (prev, b, next) => {
+    const longer = runLength(b) - runLength(prev);
+    if (Math.abs(longer) >= 2) return longer > 0;
+    const done = runs.slice(1, -1).map((x, i) => gap(runs[i], x)), usual = median([...done, LIMITS.cycleLen[2]]);
+    const off = (x, y) => Math.abs(gap(x, y) - usual);
+    // The start the user typed counts as the period before, if no earlier one is logged.
+    const before = runs[runs.length - 2] || (lp && daysBetween(lp, parseKey(prev[0])) > 9 ? [lk] : null);
+    if (before && gap(before, prev) <= Math.max(45, usual + 7))
+      return off(before, b) + 5 < off(before, prev);
+    if (b.includes(lk) || prev.includes(lk)) return b.includes(lk);
+    return !!next && off(b, next) < off(prev, next);
+  };
+  bleeds.forEach((b, i) => {
+    const prev = runs[runs.length - 1];
+    if (!prev || gap(prev, b) >= 18) runs.push(b);
+    else if (laterIsPeriod(prev, b, bleeds[i + 1])) runs[runs.length - 1] = b;
+  });
   return runs;
 }
+function median(a) { const g = [...a].sort((x, y) => x - y); return (g[(g.length - 1) >> 1] + g[g.length >> 1]) / 2; }
 
 // First to last day, so a missed day in the middle still counts.
 function runLength(run) { return daysBetween(parseKey(run[0]), parseKey(run[run.length - 1])) + 1; }
@@ -1781,15 +1827,18 @@ function runLength(run) { return daysBetween(parseKey(run[0]), parseKey(run[run.
 function periodText(run) { return run.length === 1 ? 'Start only' : plural(runLength(run), 'day'); }
 
 // Cycle lengths between neighbouring periods. A skipped cycle drops only its own
-// length; gaps outside 18–45 days usually mean a period wasn't logged.
+// length. A gap over 45 days usually means a period wasn't logged, unless most of
+// this person's cycles are that long.
 function averageableGaps(runs) {
-  const gaps = [];
-  for (let i = 1; i < runs.length; i++) {
-    const g = daysBetween(parseKey(runs[i-1][0]), parseKey(runs[i][0]));
-    if (!skipReason(runs[i-1]) && g >= 18 && g <= 45) gaps.push(g);
-  }
-  return gaps;
+  const all = [];
+  for (let i = 1; i < runs.length; i++)
+    if (!skipReason(runs[i-1])) all.push(daysBetween(parseKey(runs[i-1][0]), parseKey(runs[i][0])));
+  const usual = all.filter(g => g >= 18 && g <= 45), long = all.filter(g => g > 45 && g <= 60);
+  return long.length >= 2 && long.length >= usual.length ? all.filter(g => g >= 18 && g <= 60) : usual;
 }
+// Recent cycles more than a week apart in length: the calendar is a weak guide.
+function variesALot(gaps) { const g = gaps.slice(-12); return g.length > 1 && Math.max(...g) - Math.min(...g) > 7; }
+let cyclesVary = false;   // kept up to date by recalcFromInputs
 
 // Typical days from ovulation to the next period. It is a little shorter in short
 // cycles and longer in long ones (Johnson 2018, Bull 2019).
@@ -1798,7 +1847,7 @@ function typicalLuteal(cl) { return cl <= 25 ? 12 : cl >= 32 ? 14 : 13; }
 // First day of the latest run of positive ovulation tests from one date key up to,
 // but not including, another. One untested day doesn't break a run.
 function firstPositive(from, before) {
-  const keys = Object.keys(dailyLogs).filter(k => dailyLogs[k].opk === 'positive' && k >= from && k < before).sort();
+  const keys = Object.keys(dailyLogs).filter(k => isSurge(k) && k >= from && k < before).sort();
   let i = keys.length - 1;
   while (i > 0 && daysBetween(parseKey(keys[i-1]), parseKey(keys[i])) <= 2) i--;
   return i < 0 ? null : parseKey(keys[i]);
@@ -1837,9 +1886,9 @@ function deriveStats() {
   if (gaps.length > 0) {
     // One very odd cycle counts as at most 7 days from the middle one, and the typical
     // length counts as one extra cycle. Both predict better than a plain average.
-    const g = [...gaps].sort((a, b) => a - b), mid = (g[(g.length - 1) >> 1] + g[g.length >> 1]) / 2;
-    const sum = g.reduce((a, b) => a + Math.max(mid - 7, Math.min(mid + 7, b)), 0);
-    cycleLen = Math.max(21, Math.min(40, Math.round((sum + LIMITS.cycleLen[2]) / (g.length + 1))));
+    const mid = median(gaps), near = x => Math.max(mid - 7, Math.min(mid + 7, x));
+    const sum = gaps.reduce((a, b) => a + near(b), near(LIMITS.cycleLen[2]));
+    cycleLen = Math.max(18, Math.min(60, Math.round(sum / (gaps.length + 1))));
     src.cycle = 'logged (from ' + plural(gaps.length, 'cycle') + ')';
   }
   // Ovulation to next period, averaged over every cycle where ovulation was logged or
@@ -1848,7 +1897,7 @@ function deriveStats() {
   const lls = [];
   runs.forEach((r, i) => {
     if (i && skipReason(runs[i-1])) return;
-    const end = parseKey(r[0]), from = i ? runs[i-1][0] : dKey(addDays(end, -45));
+    const end = parseKey(r[0]), from = i ? runs[i-1][0] : dKey(addDays(end, -60));
     const fits = d => d && daysBetween(d, end) >= 8 && daysBetween(d, end) <= 20;
     const logged = Object.keys(loggedDays).filter(k => loggedDays[k] === 'ovulation' && k > from && k < r[0]).sort().map(parseKey).filter(fits).pop();
     const positive = logged ? null : firstPositive(from, r[0]), ov = logged || (positive && addDays(positive, 1));
@@ -1861,6 +1910,7 @@ function deriveStats() {
 
 function recalcFromInputs() {
   const s = deriveStats();
+  cyclesVary = variesALot(averageableGaps(getPeriodRuns()));
   const ov = appPrefs.overrides || {};
   // For each field: if the user has overridden it, keep their typed value
   // and show "manual"; otherwise auto-fill with the derived value. The
@@ -1970,31 +2020,73 @@ function getCycleData() {
   if (!lp) return null;
   const logged = loggedOvulationFor(lp);
   if (logged) return cycleFrom(lp, logged, 'logged');
-  // A positive ovulation test is far more accurate than the calendar: ovulation usually
-  // follows the next day. One over a week from the estimate could be a false surge, or an
-  // early pregnancy, so it changes the advice in the banner but not the dates.
-  const est = cycleFrom(lp), pos = firstPositive(dKey(addDays(est.ov, -7)), dKey(addDays(est.ov, 8)));
-  return pos && pos > lp && pos <= getToday() ? cycleFrom(lp, addDays(pos, 1), 'test') : est;
+  // Next best is an ovulation test, far more accurate than the calendar: ovulation usually
+  // follows the next day. One further from the estimate than "reach" could be a false surge,
+  // or an early pregnancy, so it changes the advice in the banner but not the dates.
+  const est = cycleFrom(lp), reach = cyclesVary ? 10 : 7, pos = firstPositive(dKey(addDays(est.ov, -reach)), dKey(addDays(est.ov, reach + 1)));
+  if (pos && pos > lp && pos <= getToday()) return cycleFrom(lp, addDays(pos, 1), 'test');
+  const c = bodySigns(lp, est.ov, reach) || est;
+  return c.ovFrom === 'temp' || c.ovFrom === 'signs' ? c : withFertileSign(c);
+}
+
+// Ovulation worked out from mucus and temperature, or null. Both are rougher than a test,
+// so the estimate is moved most of the way, not all of it. Weights come from how often
+// each lands near the real day (Stanford 2020, Yong 1989).
+function bodySigns(lp, est, reach) {
+  const today = dKey(getToday()), lo = dKey(addDays(est, -reach)), hi = dKey(addDays(est, reach));
+  const inReach = k => k > dKey(lp) && k >= lo && k <= hi && k <= today;
+  // The mucus peak is the last egg-white day, known once a later day is logged as less fertile.
+  const peak = Object.keys(dailyLogs).filter(k => dailyLogs[k].mucus === 'eggwhite' && inReach(k)).sort().pop();
+  const over = peak && [1, 2, 3].some(n => { const k = dKey(addDays(parseKey(peak), n)), m = (dailyLogs[k] || {}).mucus; return k <= today && m && m !== 'eggwhite'; });
+  // Temperature rises the day after ovulation.
+  const shift = findShift(bbtReadings(dKey(lp)), k => inReach(dKey(addDays(parseKey(k), -1)))), warm = shift && dKey(addDays(parseKey(shift.first.k), -1));
+  let m = over ? daysBetween(est, parseKey(peak)) : null;
+  const t = warm ? daysBetween(est, parseKey(warm)) : null;
+  // Fertile mucus can come and go, so on its own it never makes dates earlier. That could
+  // close the window too soon, or call a period late when it isn't.
+  if (t === null && m < 0) m = null;
+  if (m === null && t === null) return null;
+  const move = m === null ? 0.7 * t : t === null ? 0.8 * m : 0.55 * m + 0.35 * t;
+  return cycleFrom(lp, addDays(est, Math.round(move)), m === null ? 'temp' : t === null ? 'mucus' : 'signs');
+}
+
+// A High test or egg-white mucus today or yesterday means fertile days are here now, so
+// the window opens early or stays open. It doesn't say which day ovulation will be.
+function withFertileSign(c) {
+  // A High in the week after a Peak is the surge fading, not a new rise.
+  const isHigh = k => (dailyLogs[k] || {}).opk === 'high' && ![1, 2, 3, 4, 5, 6, 7].some(n => isSurge(dKey(addDays(parseKey(k), -n))));
+  const isSign = k => k > dKey(c.lp) && (isHigh(k) || (dailyLogs[k] || {}).mucus === 'eggwhite');
+  const today = getToday(), ago = [0, 1].find(n => isSign(dKey(addDays(today, -n))));
+  if (ago === undefined || dKey(today) >= dKey(c.nextPeriod)) return c;
+  const last = addDays(today, -ago);
+  let first = last;
+  for (let n = 1; n <= 2; n++) if (isSign(dKey(addDays(first, -n)))) { first = addDays(first, -n); n = 0; }
+  const end = new Date(Math.min(addDays(last, 2), addDays(c.nextPeriod, -1)));
+  return { ...c, fwStart: new Date(Math.min(c.fwStart, first)), fwEnd: new Date(Math.max(c.fwEnd, end)),
+    sign: { ago, test: isHigh(dKey(last)), highs: Object.keys(dailyLogs).filter(k => k > dKey(c.lp) && k <= dKey(last) && isHigh(k)).length } };
 }
 
 // All dates for one cycle starting on lp. An ovulation day the user logged, or one
-// worked out from their ovulation test, replaces the estimate and moves the rest.
+// worked out from tests or body signs, replaces the estimate and moves the rest.
 // Until ovulation is logged, the window stays open past the estimated day, because
-// ovulation often comes later than predicted.
+// ovulation often comes later than predicted. It is wider when cycles vary a lot.
 function cycleFrom(lp, knownOv, ovFrom = 'calendar') {
-  const { cl, pl, ll } = readCycleInputs();
+  const { cl, pl, ll } = readCycleInputs(), wide = cyclesVary && ovFrom === 'calendar';
   // Ovulation needs cl > ll so the day count is forward; clamp defends it.
   const ov = knownOv || addDays(lp, Math.max(1, cl - ll));
+  const late = { logged: 0, test: 1, calendar: wide ? 5 : 3 }[ovFrom];
   return {
     lp, cl, pl, ll, ov, ovFrom, ovLogged: ovFrom === 'logged',
-    fwStart: addDays(ov, -5), fwEnd: addDays(ov, { logged: 0, test: 1, calendar: 3 }[ovFrom]), testDate: addDays(ov, 14),
+    fwStart: addDays(ov, wide ? -7 : -5), fwEnd: addDays(ov, late === undefined ? 2 : late), testDate: addDays(ov, 14),
     nextPeriod: knownOv ? addDays(ov, ll) : addDays(lp, cl)
   };
 }
+// How the ovulation day was worked out, for labels.
+const OV_NOTES = { logged: 'logged', test: 'from your test', mucus: 'from your mucus', temp: 'from your temperature', signs: 'from your signs', calendar: 'estimated' };
 
 // Latest ovulation logged in the cycle that began on lp, if any.
 function loggedOvulationFor(lp) {
-  const todayKey = dKey(getToday()), from = dKey(addDays(lp, 1)), to = dKey(addDays(lp, 45));
+  const todayKey = dKey(getToday()), from = dKey(addDays(lp, 1)), to = dKey(addDays(lp, 60));
   const next = getPeriodRuns().find(r => daysBetween(lp, parseKey(r[0])) >= 10);
   const k = Object.keys(loggedDays).filter(k => loggedDays[k] === 'ovulation' &&
     k >= from && k <= to && k <= todayKey && (!next || k < next[0])).sort().pop();
@@ -2030,7 +2122,9 @@ function pendingCycleStart(evenIfDismissed) {
   if (run[0] === dKey(lp)) return null;
   // A start up to 9 days earlier corrects this cycle; 18 or more days later is a new one.
   const gap = daysBetween(lp, parseKey(run[0]));
-  return run.includes(dKey(lp)) || gap >= 18 || (gap < 0 && gap >= -9) ? run[0] : null;
+  // If the current start turned out to be spotting, the real period after it takes over.
+  const spotting = gap > 0 && loggedDays[dKey(lp)] === 'period' && !getPeriodRuns().some(r => r.includes(dKey(lp)));
+  return run.includes(dKey(lp)) || gap >= 18 || spotting || (gap < 0 && gap >= -9) ? run[0] : null;
 }
 function renderCyclePrompt() {
   const k = pendingCycleStart();
@@ -2136,11 +2230,11 @@ function updateBanner() {
   // A positive test today or yesterday beats the calendar estimate.
   // Once its window has passed, further positives in the same run add nothing.
   const opk = cur.late || (c.ovLogged && dOv <= 0) || (c.ovFrom === 'test' && todayTs > ts0(fwEnd)) ? -1
-    : [0, 1].findIndex(n => { const k = dKey(addDays(getToday(), -n)); return k >= dKey(lp) && (dailyLogs[k] || {}).opk === 'positive'; });
+    : [0, 1].findIndex(n => { const k = dKey(addDays(getToday(), -n)); return k >= dKey(lp) && isSurge(k); });
 
   // A positive test too late to move the dates still means the real dates are later.
   // Ovulation can follow by about 2 days, and a test needs about 14 more.
-  const lastOpk = c.ovFrom !== 'calendar' ? null : Object.keys(dailyLogs).filter(k => dailyLogs[k].opk === 'positive' && k >= dKey(lp) && k <= dKey(getToday())).sort().pop();
+  const lastOpk = c.ovLogged || c.ovFrom === 'test' ? null : Object.keys(dailyLogs).filter(k => isSurge(k) && k >= dKey(lp) && k <= dKey(getToday())).sort().pop();
   const trust = lastOpk && daysBetween(ov, parseKey(lastOpk)) >= 1 ? addDays(parseKey(lastOpk), 16) : null;
   const tooEarly = ' A negative pregnancy test before about ' + (trust ? fmtDate(trust) : '') + ' may be too early to trust.';
   const lateOvNote = trust && todayTs < ts0(trust) ? ' Your positive ovulation test on ' + fmtDate(parseKey(lastOpk)) + ' suggests ovulation came later than estimated' +
@@ -2171,8 +2265,17 @@ function updateBanner() {
     actions.innerHTML = startBtn;
   } else if (opk >= 0) {
     phase = 'ovulation'; icon.textContent = '🎯';
-    title.textContent = 'Your ovulation test was positive ' + (opk ? 'yesterday.' : 'today.');
-    sub.textContent = 'Ovulation usually follows within 24–36 hours, so ' + (opk ? 'today is' : 'today and tomorrow are') + ' among your best days to try. ' + (c.ovFrom === 'test' ? 'Your dates now follow this test.' : 'Go by the test, not the calendar estimate (' + fmtDate(ov) + ').' + (trust ? tooEarly : ''));
+    const isPeak = dailyLogs[dKey(addDays(getToday(), -opk))].opk === 'peak';
+    title.textContent = 'Your ovulation test ' + (isPeak ? 'read Peak ' : 'was positive ') + (opk ? 'yesterday.' : 'today.');
+    sub.textContent = 'Ovulation usually follows within 1–2 days, so ' + (opk ? 'today is' : 'today and tomorrow are') + ' among your best days to try. ' + (c.ovFrom === 'test' ? 'Your dates now follow this test.' : 'Go by the test, not the calendar estimate (' + fmtDate(ov) + ').' + (trust ? tooEarly : ''));
+  } else if (c.sign) {
+    phase = 'fertile'; icon.textContent = '⭐';
+    const when = c.sign.ago ? 'yesterday.' : 'today.';
+    title.textContent = c.sign.test ? 'Your ovulation test read High ' + when : 'You logged egg-white mucus ' + when;
+    sub.textContent = (c.sign.test && c.sign.highs >= 10 ? 'That is ' + c.sign.highs + ' High days with no Peak. This can happen, but it makes your dates less certain. Keep trying every 1–2 days. If Peak doesn\'t come this cycle, or this happens again, ask a doctor or nurse.'
+      : c.sign.test ? 'High means your estrogen is rising, so your fertile days have likely begun. Try every 1–2 days, and test daily until you see Peak.'
+      : 'That is a strong fertile sign, so these are good days to try. An ovulation test can help narrow down the day.') +
+      (todayTs >= ts0(ov) ? ' Ovulation may come later than the ' + fmtDate(ov) + ' estimate, so your test and period dates may be later too.' : '');
   } else if (todayTs >= ts0(lp) && todayTs <= ts0(addDays(lp, c.pl-1)) && !c.ovLogged) {
     phase = 'period'; icon.textContent = '🩸';
     title.textContent = 'You are currently on your period.';
@@ -2182,7 +2285,7 @@ function updateBanner() {
   } else if (todayTs >= ts0(fwStart) && todayTs < ts0(ov)) {
     phase = 'fertile'; icon.textContent = '⭐';
     title.textContent = 'You are in your estimated fertile window.';
-    sub.textContent = 'Ovulation expected in ' + plural(dOv, 'day') + ' on ' + fmtDate(ov) + '. Sex every 1–2 days is enough. An OPK can help narrow down the timing.';
+    sub.textContent = 'Ovulation expected in ' + plural(dOv, 'day') + ' on ' + fmtDate(ov) + '. Sex every 1–2 days is enough. An ovulation test can help narrow down the day.' + (c.fwStart < addDays(ov, -5) ? ' Your window is wider because your cycles vary.' : '');
   } else if (todayTs === ts0(ov)) {
     phase = 'ovulation'; icon.textContent = '🎯';
     title.textContent = c.ovLogged ? 'You logged ovulation today.' : 'Today is your estimated ovulation day.';
@@ -2191,11 +2294,11 @@ function updateBanner() {
   } else if (todayTs > ts0(ov) && todayTs <= ts0(fwEnd)) {
     phase = 'fertile'; icon.textContent = '⭐';
     title.textContent = 'Your fertile window may still be open.';
-    sub.textContent = 'Ovulation was estimated for ' + fmtDate(ov) + (c.ovFrom === 'test' ? ' from your positive test' : '') + ', but it can come later. Keep trying every 1–2 days until ' + fmtDate(fwEnd) + '. If you know you have ovulated, mark it on the Calendar.';
+    sub.textContent = 'Ovulation was estimated for ' + fmtDate(ov) + (c.ovFrom === 'calendar' ? '' : ' ' + OV_NOTES[c.ovFrom]) + ', but it can come later. Keep trying every 1–2 days until ' + fmtDate(fwEnd) + '. ' + (['low', 'negative'].includes((dailyLogs[dKey(getToday())] || {}).opk) && c.ovFrom === 'calendar' ? 'No surge has shown on today\'s test, so keep testing daily.' : 'If you know you have ovulated, mark it on the Calendar.');
   } else if (todayTs > ts0(ov) && todayTs < ts0(testDate)) {
     phase = 'luteal'; icon.textContent = '🌙';
     title.textContent = 'You are in your luteal phase (the waiting phase).';
-    sub.textContent = 'Earliest pregnancy test: ' + fmtDate(testDate) + ' (' + plural(dTest, 'day') + ' away). Testing before then risks a false negative.' + (c.ovFrom === 'test' ? ' Based on your positive ovulation test.' : '');
+    sub.textContent = 'Earliest pregnancy test: ' + fmtDate(testDate) + ' (' + plural(dTest, 'day') + ' away). Testing before then risks a false negative.' + (c.ovLogged || c.ovFrom === 'calendar' ? '' : ' Ovulation day is worked out ' + OV_NOTES[c.ovFrom] + '.');
   } else if (todayTs >= ts0(testDate) && todayTs < ts0(nextPeriod)) {
     phase = 'test'; icon.textContent = '🧪';
     title.textContent = 'You can now take a pregnancy test.';
@@ -2223,7 +2326,7 @@ function updateBanner() {
     pills.appendChild(p);
   };
   addPill('Fertile window: ' + fmtDate(fwStart) + '–' + fmtDate(fwEnd), 'bpill-green');
-  addPill('Ovulation' + ({ logged: ' (logged): ', test: ' (from your test): ' }[c.ovFrom] || ' (estimated): ') + fmtDate(ov), 'bpill-pink');
+  addPill('Ovulation' + ' (' + OV_NOTES[c.ovFrom] + '): ' + fmtDate(ov), 'bpill-pink');
   addPill('Pregnancy test from: ' + fmtDate(testDate), 'bpill-purple');
   addPill((cur.late ? 'Period expected: ' : 'Next period ~') + fmtDate(nextPeriod), 'bpill-amber');
   banner.className = 'reminder-banner ' + phase;
@@ -2239,7 +2342,7 @@ function renderResults() {
   if (!cur) return;
   const c = cur.view;
   document.getElementById('r-ov').textContent   = fmtDate(c.ov);
-  document.getElementById('r-ov-lbl').textContent = { logged: 'Ovulation (logged)', test: 'Ovulation (from your test)' }[c.ovFrom] || 'Est. ovulation day';
+  document.getElementById('r-ov-lbl').textContent = c.ovFrom === 'calendar' ? 'Est. ovulation day' : 'Ovulation (' + OV_NOTES[c.ovFrom] + ')';
   document.getElementById('r-fw').textContent   = fmtDate(c.fwStart);
   document.getElementById('r-test').textContent = fmtDate(c.testDate);
   const bar = (cls, ic, name, text) => `<div class="phase-bar ph-${cls}"><i class="ti ti-${ic}"></i><div><strong>${name}</strong> — ${text}</div></div>`;
@@ -2249,8 +2352,8 @@ function renderResults() {
     bar('period', 'droplet', 'Menstruation', span(c.lp, addDays(c.lp, c.pl-1))) +
     (folStart <= folEnd ? bar('follicular', 'arrow-up', 'Follicular phase', span(folStart, folEnd)) : '') +
     bar('fertile', 'star', 'Fertile window', span(c.fwStart, c.fwEnd) + ' <em>(try every 1–2 days)</em>') +
-    bar('ovulation', 'circle-dot', 'Ovulation day' + ({ logged: ' (logged)', test: ' (from your test)' }[c.ovFrom] || ' (estimated)'), fmtDate(c.ov)) +
-    bar('luteal', 'moon', 'Luteal phase', span(addDays(c.fwEnd, 1), addDays(c.nextPeriod, -1))) +
+    bar('ovulation', 'circle-dot', 'Ovulation day' + ' (' + OV_NOTES[c.ovFrom] + ')', fmtDate(c.ov)) +
+    (addDays(c.fwEnd, 1) < c.nextPeriod ? bar('luteal', 'moon', 'Luteal phase', span(addDays(c.fwEnd, 1), addDays(c.nextPeriod, -1))) : '') +
     bar('test', 'test-pipe', 'Earliest pregnancy test', fmtDate(c.testDate));
 }
 
@@ -2430,14 +2533,17 @@ function renderHistory() {
     html += `<tr><td>${fmtDateFull(c.start)}</td><td>${c.pText}</td><td>${barHtml}</td><td>${badge}<br><button class="btn-ghost" style="font-size:11px;white-space:nowrap" aria-label="${c.skipped ? 'Include' : 'Mark as atypical:'} cycle starting ${fmtDateFull(c.start)}" onclick="${c.skipped ? 'clearSkip' : 'openSkipModal'}('${c.key}')">${c.skipped ? 'Undo' : 'Mark atypical'}</button></td></tr>`;
   });
 
-  if (avgLen) html += `</tbody></table></div><p class="avg-line" style="margin-top:10px">Your average cycle length: <strong>${avgLen} days</strong> (based on ${gaps.length} logged cycle${gaps.length===1?'':'s'}, excluding atypical and any outside 18–45 days)</p>`;
+  const used = document.getElementById('cycleLen').value;
+  const usedNote = avgLen && !appPrefs.overrides.cycleLen && +used !== avgLen ? ` Your predictions use <strong>${used} days</strong>, because a few cycles or one odd one can mislead.` : '';
+  if (avgLen) html += `</tbody></table></div><p class="avg-line" style="margin-top:10px">Your average cycle length: <strong>${avgLen} days</strong> (based on ${gaps.length} logged cycle${gaps.length===1?'':'s'}, excluding atypical ones and gaps that look like a missed period).${usedNote}</p>`;
   else html += `</tbody></table></div><p class="avg-line" style="margin-top:10px">Log the start of your next period to see your average.</p>`;
   const counted = new Set(runs.flatMap(x => x));
   if (Object.keys(loggedDays).some(k => loggedDays[k] === 'period' && !counted.has(k)))
-    html += '<p class="source-note" style="margin-top:8px">Bleeding marked less than 14 days after a period began is treated as spotting, so it isn\'t listed as a cycle.</p>';
+    html += '<p class="source-note" style="margin-top:8px">Two bleeds that start less than 18 days apart are counted as one period and one spell of spotting, so the spotting isn\'t listed as a cycle.</p>';
   container.innerHTML = html;
 
-  const missed = cycles.filter(c => !c.skipped && c.cycleLen > 45);
+  const usesLong = gaps.some(g => g > 45);   // long cycles are normal for this person
+  const missed = cycles.filter(c => !c.skipped && c.cycleLen > (usesLong ? 60 : 45));
   if (validLengths.length >= 2 || missed.length) {
     insightsCard.style.display = 'block';
     const row = (cls, ic, text) => `<div class="phase-bar ph-${cls}"><i class="ti ti-${ic}"></i><div>${text}</div></div>`;
@@ -2455,7 +2561,7 @@ function renderHistory() {
       insHtml += row('luteal', 'alert-circle', `<strong>High variation (${minL}–${maxL} days).</strong> Irregular cycles make calendar prediction less reliable. Ovulation tests (OPKs) or temperature (BBT) charting are strongly recommended. Consider discussing with a doctor if it keeps happening.`);
 
     const shortCount = validLengths.filter(l => l < 24).length;
-    const longCount  = validLengths.filter(l => l > 35 && l <= 45).length;
+    const longCount  = validLengths.filter(l => l > 35 && l <= (usesLong ? 60 : 45)).length;
     if (shortCount > 0) insHtml += row('luteal', 'info-circle', `<strong>${shortCount} short cycle${shortCount>1?'s':''} detected.</strong> Cycles under 24 days can indicate a short follicular or luteal phase. Worth mentioning to a doctor if recurring.`);
     if (longCount  > 0) insHtml += row('follicular', 'info-circle', `<strong>${longCount} long cycle${longCount>1?'s':''} detected.</strong> Cycles over 35 days may indicate delayed or absent ovulation, or a period that wasn't logged. Ovulation tests can help clarify.`);
     if (gaps.length > 2 && !shortCount && !longCount && variation <= 7)
@@ -2483,19 +2589,21 @@ function cycleStarts() {
   return s.sort();
 }
 function bbtReadings(startKey) {
-  const starts = cycleStarts(), start = parseKey(startKey), next = starts[starts.indexOf(startKey) + 1];
+  const starts = cycleStarts(), start = parseKey(startKey), next = starts.find(k => daysBetween(start, parseKey(k)) > 9);
   const last = next ? addDays(parseKey(next), -1) : addDays(start, 59);
   return Object.keys(dailyLogs).filter(k => dailyLogs[k].bbt && k >= startKey && k <= dKey(last)).sort()
     .map(k => ({ k, day: daysBetween(start, parseKey(k)) + 1, v: parseFloat(dailyLogs[k].bbt) }));
 }
-// Three readings above the six before them, all on consecutive days, with at
-// least one 0.4°F higher. Returns the first high day, or null.
-function findShift(pts) {
+// Three days in a row above the six readings before them, with at least one 0.36°F
+// (0.2°C) higher. Up to three missed days among the six are fine, and fever readings are
+// left out. Returns the first high day that "ok" accepts, or null.
+function findShift(all, ok = () => true) {
+  const mid = all.length ? median(all.map(p => p.v)) : 0, pts = all.filter(p => p.v - mid <= 1.2);
   for (let i = 6; i + 2 < pts.length; i++) {
     const w = pts.slice(i - 6, i + 3);
-    if (w[8].day - w[0].day !== 8) continue;
+    if (w[8].day - w[6].day !== 2 || w[6].day - w[0].day > 9 || !ok(w[6].k)) continue;
     const base = Math.max(...w.slice(0, 6).map(p => p.v)), high = w.slice(6).map(p => p.v - base);
-    if (high.every(d => d > 0.001) && Math.max(...high) >= 0.399) return { first: w[6], base };
+    if (high.every(d => d > 0.001) && Math.max(...high) >= 0.359) return { first: w[6], base };
   }
   return null;
 }
@@ -2527,7 +2635,7 @@ function renderBbtChart() {
   g += bbtPoints.map(p => `<circle cx="${p.x}" cy="${p.y}" r="3.5" fill="var(--accent)" stroke="var(--color-background-primary)" stroke-width="1.5"/>`).join('');
   const start = parseKey(startKey);
   let hasOpk = false;
-  for (let d = 1; d <= days; d++) if ((dailyLogs[dKey(addDays(start, d - 1))] || {}).opk === 'positive') {
+  for (let d = 1; d <= days; d++) if (isSurge(dKey(addDays(start, d - 1)))) {
     hasOpk = true;
     g += `<text x="${x(d)}" y="${H-5}" text-anchor="middle" style="font-weight:700">LH+</text>`;
   }
@@ -2535,7 +2643,7 @@ function renderBbtChart() {
   document.getElementById('bbt-tip').textContent = 'Tap a point to see its reading.';
   document.getElementById('bbt-note').textContent = (shift
     ? 'Possible temperature shift from ' + fmtDate(parseKey(shift.first.k)) + ' (above the dashed line). Ovulation may have happened around the day before. This is a pattern in your readings, not a confirmation.'
-    : 'No clear temperature shift found. Spotting one needs readings on at least 9 days in a row, and many normal cycles don\'t show a clear rise.') + (hasOpk ? ' LH+ means a positive ovulation test (OPK).' : '');
+    : 'No clear temperature shift found. Spotting one needs readings on about 9 days in a row, and many normal cycles don\'t show a clear rise.') + (hasOpk ? ' LH+ means a positive or Peak ovulation test.' : '');
 }
 function bbtHover(e) {
   const r = e.currentTarget.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * 340;
@@ -2555,14 +2663,14 @@ function buildSummary() {
     return [fmtDateFull(parseKey(r[0])), periodText(r), next ? plural(daysBetween(parseKey(r[0]), parseKey(next[0])), 'day') : 'In progress', ov ? fmtDate(parseKey(ov)) : '—', skipReason(r) ? 'Atypical: ' + SKIP_REASONS[skipReason(r)] : ''];
   });
   const logs = Object.keys(dailyLogs).sort().filter(k => dailyLogs[k].bbt || dailyLogs[k].opk || dailyLogs[k].mucus)
-    .map(k => [fmtDateFull(parseKey(k)), dailyLogs[k].bbt ? dailyLogs[k].bbt + ' °F' : '—', dailyLogs[k].opk || '—', MUCUS_LABELS[dailyLogs[k].mucus] || '—']);
+    .map(k => [fmtDateFull(parseKey(k)), dailyLogs[k].bbt ? dailyLogs[k].bbt + ' °F' : '—', OPK_LABELS[dailyLogs[k].opk] || '—', MUCUS_LABELS[dailyLogs[k].mucus] || '—']);
   const table = (head, body) => '<table><tr>' + head.map(h => '<th>' + h + '</th>').join('') + '</tr>' + body.map(r => '<tr>' + r.map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('') + '</table>';
   return '<h1>Cycle summary</h1><p>Prepared ' + fmtDateFull(getToday()) + ' with Azalea. Self-reported data; written notes are not included.</p>' +
     '<h2>Averages</h2><p>Cycle length: ' + esc(val('cycleLen')) + ' days (' + from('cycleLen', s.src.cycle) + ')' + (gaps.length > 1 ? ', logged range ' + Math.min(...gaps) + '–' + Math.max(...gaps) : '') +
     '<br>Period length: ' + esc(val('periodLen')) + ' days (' + from('periodLen', s.src.period) + ')<br>Luteal phase: ' + esc(val('lutealLen')) + ' days (' + from('lutealLen', s.src.luteal) + ')</p>' +
-    (cur ? '<h2>Current cycle' + (cur.late ? ' (next period not logged yet)' : '') + '</h2><p>Last period entered: ' + fmtDateFull(getLastPeriodDate()) + '<br>Ovulation (' + ({ logged: 'logged', test: 'estimated from a positive test' }[cur.view.ovFrom] || 'estimated') + '): ' + fmtDateFull(cur.view.ov) + '<br>Next period (estimated): ' + fmtDateFull(cur.view.nextPeriod) + (cur.lateDays > 0 ? ' (' + plural(cur.lateDays, 'day') + ' ago, none logged since)' : '') + '</p>' : '') +
+    (cur ? '<h2>Current cycle' + (cur.late ? ' (next period not logged yet)' : '') + '</h2><p>Last period entered: ' + fmtDateFull(getLastPeriodDate()) + '<br>Ovulation (' + ({ logged: 'logged', test: 'estimated from an ovulation test', mucus: 'estimated from mucus', temp: 'estimated from temperature', signs: 'estimated from mucus and temperature' }[cur.view.ovFrom] || 'estimated') + '): ' + fmtDateFull(cur.view.ov) + '<br>Next period (estimated): ' + fmtDateFull(cur.view.nextPeriod) + (cur.lateDays > 0 ? ' (' + plural(cur.lateDays, 'day') + ' ago, none logged since)' : '') + '</p>' : '') +
     '<h2>Logged cycles</h2>' + (rows.length ? table(['Start', 'Period', 'Cycle length', 'Ovulation logged', 'Note'], rows) : '<p>None logged.</p>') +
-    (logs.length ? '<h2>Temperature, ovulation tests and cervical mucus</h2>' + table(['Date', 'BBT', 'OPK', 'Mucus'], logs) : '') +
+    (logs.length ? '<h2>Temperature, ovulation tests and cervical mucus</h2>' + table(['Date', 'BBT', 'Ovulation test', 'Mucus'], logs) : '') +
     '<p style="margin-top:12pt">This app provides estimates based on average cycle patterns and is not a medical device.</p>';
 }
 function printSummary() {
@@ -2577,6 +2685,14 @@ window.addEventListener('afterprint', () => document.addEventListener('pointerdo
 //  WHAT'S NEW — newest first. Keep in step with CHANGELOG.md.
 // ══════════════════════════════════════════════
 const CHANGELOG = [
+  { v: '1.3.0', items: [
+    'New: log Low, High and Peak from ovulation tests such as Clearblue. Peak moves your dates, and High opens your fertile window.',
+    'Egg-white mucus and temperature rises now help work out your ovulation day too.',
+    'Your fertile window is wider if your cycles vary by more than a week.',
+    'Fixed: bleeding in the middle of a cycle could hide your next period and upset your averages.',
+    'Fixed: if your cycles usually run over 40 days, predictions were far too early.',
+    'History explains when predictions use a slightly different number from your plain average.'
+  ] },
   { v: '1.2.0', items: [
     'Better predictions, based on newer and larger studies. Your estimated dates may move by a day or two, and the fertile window is a few days longer because ovulation often comes late.',
     'A positive ovulation test now moves your dates to match it. See "How Azalea works out your dates" in Learn.',
@@ -2637,12 +2753,13 @@ const learnData = [
   {bucket:'cycle',b:'Menstruation',bc:'b-pink',t:'PMS vs PMDD',body:`<p><strong>PMS</strong> affects up to 75% of people — symptoms appear the week before your period and resolve when bleeding starts.</p><p><strong>PMDD</strong> is more severe (3–8% of people) — significant mood disruption that interferes with daily life. A recognized condition that responds to treatment.</p>`,src:'Sources: ACOG, Cleveland Clinic, NIMH'},
   {bucket:'cycle',b:'Ovulation',bc:'b-green',t:'Signs that you may be ovulating',body:`<ul><li><strong>Cervical mucus:</strong> clear, slippery, stretchy like egg whites at peak fertility</li><li><strong>Mild one-sided pelvic pain</strong> (Mittelschmerz)</li><li><strong>Light spotting</strong></li><li><strong>Increased libido</strong></li><li><strong>Breast tenderness</strong></li><li><strong>Slight BBT rise</strong> (often 0.4–1°F) that lasts at least 3 days — suggests ovulation has already happened</li><li><strong>Positive OPK</strong> — detects the LH surge, usually 24–36 hours before ovulation</li></ul>`,src:'Sources: NHS, Mayo Clinic, ACOG'},
   {bucket:'cycle',b:'Ovulation',bc:'b-green',t:'Why calendar estimates are just a starting point',body:`<p>Ovulation moves around, even in regular cycles. In a study that tested 949 women, the most common ovulation day in a 28-day cycle was day 16, not day 14, and only about 1 in 5 ovulated on that day. The rest were spread from day 11 to day 20.</p><p>So no calendar or app can name the exact day. Ovulation tests (OPKs) and cervical mucus tell you much more about this cycle.</p>`,src:'Sources: Johnson et al. (Current Medical Research and Opinion 2018), Wilcox et al. (BMJ 2000), ASRM'},
-  {bucket:'cycle',b:'Ovulation',bc:'b-green',t:'How Azalea works out your dates',body:`<ul><li><strong>Cycle length:</strong> the average of the cycles you log. Until you have a few, it leans toward the typical 29 days.</li><li><strong>Ovulation:</strong> counted back from your next expected period, usually 13 days (12 in short cycles, 14 in long ones). Your own average takes over as you log ovulation or positive tests.</li><li><strong>Fertile window:</strong> the 5 days before ovulation and ovulation day, plus up to 3 extra days in case ovulation comes late.</li><li><strong>If an ovulation test is positive:</strong> your dates move to follow it. Ovulation usually comes the next day. A positive more than a week from the estimate changes the advice but not your dates.</li><li><strong>If you mark ovulation on the Calendar:</strong> that replaces every estimate.</li><li><strong>Pregnancy test:</strong> 14 days after ovulation.</li></ul><p style="margin-top:7px">These are estimates. With irregular cycles they can be many days out, so use ovulation tests and talk to a doctor or nurse.</p>`,src:'Sources: Bull et al. (npj Digital Medicine 2019, 612,613 cycles), Johnson et al. (2018), Wilcox et al. (NEJM 1995), ASRM (Fertil Steril 2022), ACOG, NHS'},
+  {bucket:'cycle',b:'Ovulation',bc:'b-green',t:'How Azalea works out your dates',body:`<ul><li><strong>Cycle length:</strong> the average of the cycles you log. Until you have a few, it leans toward the typical 29 days, and one odd cycle can't pull it far.</li><li><strong>Ovulation:</strong> counted back from your next expected period, usually 13 days (12 in short cycles, 14 in long ones). Your own average takes over as you log ovulation or positive tests.</li><li><strong>Fertile window:</strong> the 5 days before ovulation and ovulation day, plus 3 extra days in case ovulation comes late. If your cycles differ by more than a week, it is wider: 7 days before to 5 days after.</li></ul><p style="margin-top:7px"><strong>What you log beats the calendar.</strong> Azalea uses the best sign you have, in this order:</p><ul><li><strong>Ovulation marked on the Calendar:</strong> replaces every estimate.</li><li><strong>Peak or positive test:</strong> ovulation is set to the next day, and your other dates follow.</li><li><strong>Mucus and temperature:</strong> the last egg-white day, or the day before a lasting temperature rise, moves the estimate most of the way. Mucus on its own only moves it later, never earlier.</li><li><strong>High test or egg-white mucus today:</strong> opens your window now, or keeps it open. It doesn't move your ovulation day.</li></ul><p style="margin-top:7px">A test or sign more than a week from the estimate (10 days if your cycles vary a lot) doesn't move your dates, because it may be a false alarm.</p><ul><li><strong>Pregnancy test:</strong> 14 days after ovulation.</li></ul><p style="margin-top:7px">These are estimates. With irregular cycles they can be many days out, so use ovulation tests and talk to a doctor or nurse.</p>`,src:'Sources: Bull et al. (npj Digital Medicine 2019, 612,613 cycles), Johnson et al. (2018), Wilcox et al. (NEJM 1995), Stanford et al. (2020, mucus), Yong et al. (1989, temperature), Behre et al. (Human Reproduction 2000, tests), ASRM (Fertil Steril 2022), ACOG, NHS'},
 
   // ── TRYING TO CONCEIVE ────────────────────────
   {bucket:'conceive',b:'OPKs',bc:'b-amber',t:'What is an OPK and how does it work?',body:`<p>An OPK is a urine test that detects the LH surge that happens 24–36 hours before ovulation. Positive = test line as dark or darker than the control line. More reliable than calendar estimates alone, especially for irregular cycles.</p>`,src:'Sources: ACOG, FDA, Cleveland Clinic, NHS'},
   {bucket:'conceive',b:'OPKs',bc:'b-amber',t:'How to use an OPK — step by step',body:`<div class="opk-steps"><div class="opk-step"><div class="opk-num">1</div><p><strong>When to start:</strong> 28-day cycle → day 10 or 11. Shorter cycles need an earlier start: about 3–4 days before your estimated ovulation day. If your cycles are irregular, follow the chart in your kit.</p></div><div class="opk-step"><div class="opk-num">2</div><p><strong>Time of day:</strong> follow your kit's instructions, and test at about the same time each day.</p></div><div class="opk-step"><div class="opk-num">3</div><p>Avoid drinking a lot just before testing, because it can dilute the result.</p></div><div class="opk-step"><div class="opk-num">4</div><p><strong>Positive:</strong> test line as dark as or darker than control. Any faint line = negative.</p></div><div class="opk-step"><div class="opk-num">5</div><p><strong>After a positive:</strong> have sex that day and the next. Ovulation usually follows within about 24–36 hours.</p></div></div>`,src:'Sources: FDA, Cleveland Clinic, Mayo Clinic, ASRM'},
-  {bucket:'conceive',b:'OPKs',bc:'b-amber',t:'OPK limitations',body:`<ul><li>A positive means a surge, not confirmed ovulation. PCOS can cause surges without egg release.</li><li>Fertility medications with hCG or LH can cause false positives.</li><li>Digital OPKs (Clearblue Advanced) also track estrogen — up to 5 days advance warning.</li><li>OPKs cannot diagnose fertility problems — see a doctor if trying for 12+ months, or 6+ months if you are 35 or older. Go sooner if you are over 40 or your periods are irregular or absent.</li></ul>`,src:'Sources: ACOG, ASRM, NICHD, NHS, Cleveland Clinic'},
+  {bucket:'conceive',b:'OPKs',bc:'b-amber',t:'Low, High and Peak: what your test is telling you',body:`<p>Some tests, such as Clearblue Advanced Digital, track two hormones and show three results. Log what you see each day.</p><ul><li><strong>Low (empty circle):</strong> no hormone rise yet. Keep testing once a day.</li><li><strong>High (flashing smiley):</strong> estrogen is rising, so your fertile days have likely begun. Try every 1–2 days and keep testing until Peak.</li><li><strong>Peak (solid smiley):</strong> your LH surge was found. Today and tomorrow are your best days. You can stop testing for this cycle.</li></ul><p style="margin-top:7px"><strong>When to start:</strong> follow the chart in your kit. Clearblue's US leaflet starts on day 8 for a 28-day cycle, and earlier for shorter ones. If your cycles vary, go by your shortest recent one.</p><p><strong>No High days, or many?</strong> Both happen. In Clearblue's own study, about two in three women saw 0 to 4 High days before Peak. If you see High for many days and never Peak, or this happens in more than one cycle, ask a doctor or nurse.</p><p><strong>Does it help?</strong> When a Clearblue monitor was checked with ultrasound, ovulation came during its two Peak days in 91% of cycles. In a trial of 844 women run by the maker, about 25% of those using the tests were pregnant after one cycle, against 15% without tests.</p>`,src:'Sources: Clearblue instructions (what each result means), Behre et al. (Human Reproduction 2000), Johnson et al. (Journal of Women\'s Health 2020), ASRM'},
+  {bucket:'conceive',b:'OPKs',bc:'b-amber',t:'OPK limitations',body:`<ul><li>A positive means a surge, not confirmed ovulation. PCOS can cause surges without egg release.</li><li>Fertility medications with hCG or LH can cause false positives.</li><li>Some digital tests also track estrogen, which gives earlier warning. See "Low, High and Peak" above.</li><li>A surge can be missed if you test less than once a day, so no Peak doesn't always mean no ovulation.</li><li>OPKs cannot diagnose fertility problems — see a doctor if trying for 12+ months, or 6+ months if you are 35 or older. Go sooner if you are over 40 or your periods are irregular or absent.</li></ul>`,src:'Sources: ACOG, ASRM, NICHD, NHS, Cleveland Clinic'},
   {bucket:'conceive',b:'Conception',bc:'b-green',t:'How fertilization works',body:`<p>The egg is viable 12–24 hours after ovulation. Sperm survive up to 5 days — so having sperm waiting before the egg arrives is key. Fertilization happens in the fallopian tube; the fertilized egg implants about 6–12 days after ovulation, most often on days 8–10.</p>`,src:'Sources: ACOG, Mayo Clinic, Wilcox et al. NEJM 1995 and 1999'},
   {bucket:'conceive',b:'Conception',bc:'b-green',t:'When to take a pregnancy test',body:`<p>Tests detect hCG, produced only after implantation. Most tests are reliable from the first day of a missed period, about 14 days after ovulation. If your luteal phase is shorter than 14 days, your period is due before then, so wait for the test date Azalea shows. Earlier testing risks false negatives. Many tests work at any time of day; first-morning urine can help if you test early. If the result is negative and your period still hasn't come, test again in a few days.</p>`,src:'Sources: ACOG, NHS, FDA'},
   {bucket:'conceive',b:'Timing',bc:'b-gray',t:'Optimizing timing',body:`<p>Highest pregnancy rates: sex on ovulation day and the two days before. Every 1–2 days throughout the fertile window is ideal. No need to abstain to "save up" sperm in men with normal fertility.</p>`,src:'Sources: Wilcox et al. NEJM 1995, ACOG, NHS'},
@@ -2878,12 +2995,12 @@ function importCSV(text) {
         // Accept Fahrenheit (95–101) directly; convert any legacy °C value.
         if (Number.isFinite(v)) {
           if (v >= 95 && v <= 101) e.bbt = String(v);
-          else if (v >= 35 && v <= 39) e.bbt = (v * 9/5 + 32).toFixed(1);
+          else if (v >= 35 && v <= 39) e.bbt = String(+(v * 9/5 + 32).toFixed(2));
         }
       }
       if (row[3] && VALID_ENERGY.has(row[3])) e.energy = row[3];
       if (row[4]) e.notes = csvUnnote(String(row[4])).slice(0, 2000);
-      if (row[5] === 'positive' || row[5] === 'negative') e.opk = row[5];
+      if (Object.prototype.hasOwnProperty.call(OPK_LABELS, row[5])) e.opk = row[5];
       if (Object.keys(e).length) parsed.dailyLogs[date] = e;
     } else if (section === 'SKIPPED_CYCLES' && row[1]) {
       parsed.skipped[date] = SKIP_REASONS[row[1]] ? row[1] : 'other';
@@ -3109,13 +3226,13 @@ function computeSchedules() {
     if (notifPrefs.ovulation && !c.ovLogged)
       items.push({ tag: 'ovulation' + id, t: at(c.ov, '08:00'),
         title: c.ovFrom === 'test' ? 'Ovulation is likely today' : 'Estimated ovulation day',
-        body: c.ovFrom === 'test' ? 'This follows your positive test. Keep trying until ' + fmtDate(c.fwEnd) + '.'
+        body: c.ovFrom === 'test' ? 'This follows your ovulation test. Keep trying until ' + fmtDate(c.fwEnd) + '.'
           : 'Ovulation can come a little later, so keep trying until ' + fmtDate(c.fwEnd) + '. An ovulation test can help you check the timing.' + est });
     if (notifPrefs.testDate)
       items.push({ tag: 'test-date' + id, t: at(c.testDate, '07:00'),
         title: 'You can take a pregnancy test',
         body: "If your period hasn't started, a test may be able to detect pregnancy from today." + est +
-          (!i && Object.keys(dailyLogs).some(k => dailyLogs[k].opk === 'positive' && k > dKey(c.ov) && c.ovFrom === 'calendar') ? ' If you ovulated later than estimated, an early negative may not be reliable.' : '') });
+          (!i && Object.keys(dailyLogs).some(k => isSurge(k) && k > dKey(c.ov) && !c.ovLogged && c.ovFrom !== 'test') ? ' If you ovulated later than estimated, an early negative may not be reliable.' : '') });
     if (notifPrefs.periodSoon)
       items.push({ tag: 'period-soon' + id, t: at(addDays(c.nextPeriod, -1), '08:00'),
         title: 'Period expected tomorrow',

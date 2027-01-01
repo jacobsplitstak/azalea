@@ -7,7 +7,7 @@
 //   - Cache-first for static assets (icon, etc.)
 // Bump CACHE_VERSION any time the cached asset list changes.
 
-const CACHE_VERSION = 'azalea-v6';
+const CACHE_VERSION = 'azalea-v7';
 const PRECACHE = [
   './',
   './index.html',

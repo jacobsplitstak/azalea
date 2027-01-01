@@ -80,7 +80,7 @@ eq('no dates in cycle tags',l.filter(i=>/\d{4}/.test(i.tag)).length,0);eq('late:
 l=sch('2026-10-20','2026-10-18');eq('reminders across clock change',when(l,'ovulation'),['2026-11-01 8','2026-11-29 8']);
 l=sch('2026-03-20','2026-03-01',{log:{'2026-03-18':'ovulation'}});eq('logged ovulation moves test',when(l,'test')[0],'2026-04-01 7');
 // backups
-b=im('[DAILY_LOGS]\ndate;mucus;bbt;energy;notes\n2026-06-02;;97,8;;\n2026-06-03;;36,6;;');eq('decimal comma',[b.run("dailyLogs['2026-06-02'].bbt"),b.run("dailyLogs['2026-06-03'].bbt")],['97.8','97.9']);
+b=im('[DAILY_LOGS]\ndate;mucus;bbt;energy;notes\n2026-06-02;;97,8;;\n2026-06-03;;36,6;;');eq('decimal comma',[b.run("dailyLogs['2026-06-02'].bbt"),b.run("dailyLogs['2026-06-03'].bbt")],['97.8','97.88']);
 b=im('[DAILY_LOGS]\ndate,mucus,bbt,energy,notes\n2026-06-02,dry,,,"Booked\ndate; next Tuesday"\n');eq('note with date;',b.run("dailyLogs['2026-06-02'].notes"),'Booked\ndate; next Tuesday');
 b=im('[NOTIFICATIONS]\nkey,value\nenabled,true\nbbt,true\n[INPUTS]\nkey,value\nlastPeriod,2027-05-05\n');eq('import leaves reminders and future date alone',[b.run('notifPrefs.enabled'),b.run('notifPrefs.bbt'),lpOf(b)],[false,true,'']);
 // two tabs editing the same day
@@ -93,7 +93,7 @@ eq('missed period asked',ins('2026-08-01','2026-08-29','2026-11-06','2026-12-04'
 a=mk('2026-12-20','');set(a,'hasCalculated=false');tap(a,'2026-12-05');tap(a,'2026-12-05');tap(a,'2026-12-03');eq('only start corrected',lpOf(a),'2026-12-03');
 a=mk('2026-12-20','');tap(a,'2026-12-05');tap(a,'2026-12-05');a=mk('2026-12-20','2026-12-05',{store:a.store});tap(a,'2026-12-08');eq('correction survives reload',lpOf(a),'2026-12-08');
 a=mk('2026-12-20','2026-12-01',{log:P('2026-12-01','2026-12-02','2026-12-03','2026-12-12')});tap(a,'2026-12-01');eq('not to spotting',lpOf(a),'2026-12-02');
-a=mk('2026-12-30','2026-12-01',{log:P('2026-12-01','2026-12-02','2026-12-10','2026-12-29')});eq('spotting is not a cycle',set(a,'getPeriodRuns().map(r=>r[0]).join()+deriveStats().cycleLen'),'2026-12-01,2026-12-2929');eq('spotting explained',a.els['history-content'].innerHTML,/treated as spotting/);
+a=mk('2026-12-30','2026-12-01',{log:P('2026-12-01','2026-12-02','2026-12-10','2026-12-29')});eq('spotting is not a cycle',set(a,'getPeriodRuns().map(r=>r[0]).join()+deriveStats().cycleLen'),'2026-12-01,2026-12-2929');eq('spotting explained',a.els['history-content'].innerHTML,/one spell of spotting/);
 const opkOn=(today,...d)=>{const x=mk(today,'2026-03-01');set(x,d.map(k=>`dailyLogs['${k}']={opk:'positive'}`).join(';')+';refreshAll()');return Su(x)};
 eq('late opk: luteal',opkOn('2026-03-26','2026-03-24'),/Mar 24 suggests.*before about Apr 9/);eq('late opk: late',opkOn('2026-03-31','2026-03-24'),/before about Apr 9/);eq('late opk: same day when late',opkOn('2026-04-01','2026-04-01'),/still be good days/);
 eq('late opk: note ends',/suggests/.test(opkOn('2026-04-09','2026-03-24')),false);eq('normal opk: no note',/suggests/.test(opkOn('2026-03-20','2026-03-14')),false);
@@ -127,6 +127,43 @@ saveOpk(a,'2026-03-14','positive');set(a,"Date.now=()=>getToday().getTime()");eq
 for(let n=1;n<=48&&!bad;n++){x.today(D(n));if(n>=s0&&n<s0+len)saveOpk(x,D(n),'positive');else set(x,'refreshAll()');const c=c3(x),t=T(x)+Su(x),late=set(x,'getCurrentCycle().late');
 const why=/NaN|undefined|Invalid/.test(t)?'bad text':late!==(D(n)>=c[4])?'late flag':c[5]==='test'&&D(n)>c[2]&&/best days/.test(t)?'best days after window':c[5]==='calendar'&&n>=30&&!late?'late period hidden':x.els['r-ov'].textContent!==set(x,'fmtDate(getCycleData().ov)')?'cards differ':D(n)<c[4]&&D(n)>=c[3]&&!/test/.test(t)?'no test advice':'';
 if(why)bad=why+' run from day '+s0+' x'+len+', today day '+n+': '+t+' '+c}}eq('day by day',bad,'')}
+// ── Low / High / Peak tests, mucus, temperature ──
+const withLogs=(today,logs,o={})=>{const x=mk(today,'2026-03-01',{auto:1,...o});set(x,`Object.assign(dailyLogs,${JSON.stringify(logs)});refreshAll()`);return x};
+a=withLogs('2026-03-21',{'2026-03-18':{opk:'low'},'2026-03-19':{opk:'high'},'2026-03-20':{opk:'peak'},'2026-03-21':{opk:'peak'}});eq('peak acts like positive',c3(a),['2026-03-16','2026-03-21','2026-03-22','2026-04-04','2026-04-03','test']);eq('peak banner',T(a),/read Peak today/);
+a=withLogs('2026-03-08',{'2026-03-07':{opk:'high'},'2026-03-08':{opk:'high'}});eq('High opens the window early, ovulation stays',c3(a).slice(0,3),['2026-03-07','2026-03-17','2026-03-20']);eq('High banner',T(a)+Su(a),/read High today.*until you see Peak/);
+a=withLogs('2026-03-22',{'2026-03-22':{opk:'high'}});eq('High keeps the window open',c3(a).slice(1,3),['2026-03-17','2026-03-24']);eq('High after the estimate',Su(a),/may come later than the Mar 17/);
+a=withLogs('2026-03-29',{'2026-03-29':{opk:'high'}});eq('High never covers the due day',c3(a)[2],'2026-03-29');eq('no backwards luteal bar',/Luteal/.test(a.els['phase-timeline'].innerHTML),false);
+a=withLogs('2026-03-31',{'2026-03-31':{opk:'high'}});eq('High does not hide a late period',T(a),/was expected 1 day ago/);
+a=withLogs('2026-03-12',{'2026-03-12':{opk:'low'}});eq('Low changes nothing',c3(a),c3(withLogs('2026-03-12',{})));a=withLogs('2026-03-19',{'2026-03-19':{opk:'low'}});eq('Low after the estimate',Su(a),/keep testing daily/);
+a=withLogs('2026-03-10',{'2026-03-10':{mucus:'eggwhite'}});eq('egg-white opens the window',[c3(a)[0],T(a)],['2026-03-10','You logged egg-white mucus today.']);
+a=withLogs('2026-03-24',{'2026-03-21':{mucus:'eggwhite'},'2026-03-22':{mucus:'sticky'}});eq('mucus peak moves dates most of the way',c3(a).slice(1),['2026-03-20','2026-03-22','2026-04-03','2026-04-02','mucus']);
+const temp=(s0,lows,highs)=>Object.fromEntries(rng(s0,lows+highs).map((k,i)=>[k,{bbt:i<lows?'97.3':'97.9'}]));
+a=withLogs('2026-03-26',temp('2026-03-14',8,4));eq('temperature rise moves dates',c3(a).slice(1),['2026-03-20','2026-03-22','2026-04-03','2026-04-02','temp']);
+a=withLogs('2026-03-26',{...temp('2026-03-14',8,4),'2026-03-18':{opk:'peak'}});eq('a test beats temperature',c3(a)[5],'test');
+{const t=temp('2026-03-14',8,4);delete t['2026-03-17'];eq('one missed reading is fine',c3(withLogs('2026-03-26',t))[5],'temp');delete t['2026-03-15'];delete t['2026-03-16'];eq('too few are not',c3(withLogs('2026-03-26',t))[5],'calendar')}
+{const t=temp('2026-03-02',16,8);for(const d of['10','11','12'])t['2026-03-'+d]={bbt:'99.5'};eq('a fever does not hide the rise',c3(withLogs('2026-03-25',t))[5],'temp')}
+a=withLogs('2026-03-25',{'2026-03-10':{mucus:'eggwhite'},'2026-03-11':{mucus:'creamy'}});eq('early mucus never makes dates earlier',c3(a).slice(1),['2026-03-17','2026-03-20','2026-03-31','2026-03-30','calendar']);
+a=withLogs('2026-03-09',{'2026-03-07':{opk:'peak'},'2026-03-09':{opk:'high'}});eq('High after Peak is not a new rise',/until you see Peak/.test(Su(a)),false);
+a=withLogs('2026-03-22',Object.fromEntries(rng('2026-03-11',12).map(k=>[k,{opk:'high'}])));eq('many High days with no Peak',Su(a),/12 High days with no Peak.*ask a doctor/);
+// spotting against a real period, tapped one day at a time
+{let bad=[],s=7;const D=n=>new Date(n*864e5).toISOString().slice(0,10),R=n=>{s=(s*48271)%2147483647;return s%n};
+for(let h=0;h<150&&!bad.length;h++){const x=mk('2026-01-05','',{auto:1}),log=[];let n=20458,real=[];
+for(let c=0;c<7&&!bad.length;c++){const len=h%3?1:3+R(3),cyc=26+R(8),start=D(n);real.push(start);
+const taps=Array.from({length:len},(_,i)=>n+i);if(R(2))taps.push(n+11+R(7));
+for(const q of taps){x.today(D(q));tap(x,D(q));log.push(D(q));const got=set(x,'getPeriodRuns().map(r=>r[0]).join()');if(lpOf(x)!==start||got!==real.join())bad=[log.join(),lpOf(x),got]}n+=cyc}}
+eq('spotting never replaces a period',bad,[])}
+const walk=(lp,...days)=>{const x=mk(days[0],lp,{auto:1});for(const d of days){x.today(d);tap(x,d)}return x.els.lastPeriod.value};
+a=walk('',...'2026-01-05 2026-01-29 2026-03-04 2026-03-19 2026-04-06 2026-04-20 2026-05-07'.split(' '));eq('start-only with spotting',a,'2026-05-07');
+eq('spotting, then the real period',walk('2026-03-01','2026-03-14','2026-03-29'),'2026-03-29');eq('and its later days',walk('2026-03-01','2026-03-14','2026-03-29','2026-03-30','2026-03-31'),'2026-03-29');
+eq('first ever tap was spotting',walk('','2026-03-01','2026-03-13','2026-03-14','2026-03-15'),'2026-03-13');
+eq('spotting does not erase a short cycle',walk('','2026-01-01','2026-01-22','2026-02-04'),'2026-01-22');
+eq('spotting in a long cycle',walk('',...rng('2026-01-09',5),...rng('2026-03-02',5),...rng('2026-04-22',5),'2026-05-31',...rng('2026-06-13',5)),'2026-06-13');
+// periods, long and varied cycles
+const starts=(...x)=>mk('2026-12-31',x[x.length-1],{auto:1,log:P(...x)});
+a=starts('2026-09-01','2026-09-29','2026-10-17','2026-10-27','2026-11-24');eq('bleed near ovulation is not a period',[set(a,'getPeriodRuns().map(r=>r[0]).join()'),st(a).cycleLen],['2026-09-01,2026-09-29,2026-10-27,2026-11-24',28]);
+a=starts('2026-07-01','2026-08-20','2026-10-10','2026-11-29');eq('usual long cycles are used',[st(a).cycleLen,/Did you miss/.test(a.els['insights-content'].innerHTML)],[49,false]);
+a=starts('2026-09-01','2026-09-25','2026-10-29','2026-12-20');eq('varied cycles widen the window',(c=>[c[0],c[1],c[2]])(c3(a)),['2026-12-29','2027-01-05','2027-01-10']);
+b=im('[DAILY_LOGS]\ndate,mucus,bbt,energy,notes,opk\n2026-06-02,,,,,peak\n2026-06-03,,,,,high\n2026-06-04,,,,,low\n2026-06-05,,,,,constructor');eq('Low High Peak survive a backup',b.run("['02','03','04','05'].map(d=>(dailyLogs['2026-06-'+d]||{}).opk||'-').join()"),'peak,high,low,-');
 a=mk('2026-03-12','2026-02-12');tap(a,'2026-02-10');eq('earlier start moves the typed one',lpOf(a),'2026-02-10');
 // random taps: whatever is pressed, these must always hold
 {let seed=7;const rnd=n=>(seed=(seed*1103515245+12345)%2147483648)%n,D=n=>new Date(Date.UTC(2026,0,1+n)).toISOString().slice(0,10);let broke='';

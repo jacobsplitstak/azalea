@@ -6,6 +6,28 @@ features the middle one, and anything that breaks saved data or backups the firs
 
 How to add an entry is in [CLAUDE.md](CLAUDE.md), section 12.
 
+## 1.3.0 — 2026-12-31
+
+### Added
+- Log Low, High and Peak from ovulation tests such as Clearblue Advanced Digital.
+  Peak moves your dates, like a positive test. High opens your fertile window early,
+  or keeps it open. Learn explains what each result means.
+- Egg-white mucus and a lasting temperature rise now help work out your ovulation
+  day when there is no test result.
+
+### Changed
+- The fertile window is wider if your cycles vary by more than a week.
+- Cycle length can be set from 18 to 60 days.
+- A temperature rise is found even if you missed one reading before it.
+- History says when predictions use a different number from your plain average.
+
+### Fixed
+- Bleeding in the middle of a cycle could hide your next period and upset your
+  averages.
+- If your cycles usually run over 40 days, predictions were far too early.
+- The daily log said tests didn't change your dates, which stopped being true in 1.2.0.
+- Temperatures imported in Celsius were rounded too much.
+
 ## 1.2.0 — 2026-12-31
 
 ### Changed
