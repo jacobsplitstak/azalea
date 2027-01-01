@@ -2,11 +2,12 @@
 // Runs the page's real script against a stub page, in timezones whose clocks
 // change at different times of year.
 if (!process.env.AZALEA_CHILD) {
-  const { spawnSync } = require('child_process');
-  let failed = 0;
+  // One process per timezone, side by side.
+  const { spawn } = require('child_process');
   for (const TZ of ['America/New_York', 'Europe/London', 'Australia/Sydney', 'Asia/Kolkata'])
-    failed += spawnSync(process.execPath, [__filename], { env: { ...process.env, TZ, AZALEA_CHILD: '1' }, stdio: 'inherit' }).status;
-  process.exit(failed ? 1 : 0);
+    spawn(process.execPath, [__filename], { env: { ...process.env, TZ, AZALEA_CHILD: '1' }, stdio: 'inherit' })
+      .on('exit', code => { if (code !== 0) process.exitCode = 1; });
+  return;
 }
 const fs=require('fs'),vm=require('vm');
 function load(f,store={}){const src=fs.readFileSync(f,'utf8').split('<script>').pop().split('</script>')[0];const els={};

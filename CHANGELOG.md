@@ -6,7 +6,7 @@ features the middle one, and anything that breaks saved data or backups the firs
 
 How to add an entry is in [CLAUDE.md](CLAUDE.md), section 12.
 
-## 1.2.0 — Unreleased
+## 1.2.0 — 2026-12-31
 
 ### Changed
 - Better predictions, rebuilt on larger and newer studies. Ovulation is now
