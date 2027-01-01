@@ -120,6 +120,7 @@ eq('a week either side counts',['2026-03-09','2026-03-10','2026-03-24','2026-03-
 // saving a log through the form updates everything, and removing it puts it back
 a=mk('2026-03-14','2026-03-01',{auto:1});const saveOpk=(a,k,v)=>{set(a,`loadLogForm('${k}');opkSel=${v?"'"+v+"'":null}`);set(a,'saveDailyLog()')};
 saveOpk(a,'2026-03-14','positive');eq('saved test moves the cards',[a.els['r-ov'].textContent,a.els['r-test'].textContent],['Mar 15','Mar 29']);saveOpk(a,'2026-03-14',null);eq('removed test moves them back',a.els['r-ov'].textContent,'Mar 17');
+saveOpk(a,'2026-03-14','positive');set(a,"Date.now=()=>getToday().getTime()");eq('reminder follows the test',JSON.parse(set(a,'JSON.stringify(computeSchedules())')).filter(i=>/^ov/.test(i.tag)).map(i=>i.title),['Ovulation is likely today','Estimated ovulation day']);
 // every day of a cycle, for every start of a run of positives
 {let bad='';for(const len of [1,2,5])for(let s0=4;s0<=40&&!bad;s0+=len===1?1:3){const D=n=>new Date(Date.UTC(2026,1,28+n)).toISOString().slice(0,10),x=mk(D(1),'2026-03-01',{auto:1});
 for(let n=1;n<=48&&!bad;n++){x.today(D(n));if(n>=s0&&n<s0+len)saveOpk(x,D(n),'positive');else set(x,'refreshAll()');const c=c3(x),t=T(x)+Su(x),late=set(x,'getCurrentCycle().late');

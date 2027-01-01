@@ -3108,8 +3108,9 @@ function computeSchedules() {
         body: 'Try every 1–2 days until ' + fmtDate(c.fwEnd) + '.' + est });
     if (notifPrefs.ovulation && !c.ovLogged)
       items.push({ tag: 'ovulation' + id, t: at(c.ov, '08:00'),
-        title: 'Estimated ovulation day',
-        body: 'Ovulation can come a little later, so keep trying until ' + fmtDate(c.fwEnd) + '. An ovulation test can help you check the timing.' + est });
+        title: c.ovFrom === 'test' ? 'Ovulation is likely today' : 'Estimated ovulation day',
+        body: c.ovFrom === 'test' ? 'This follows your positive test. Keep trying until ' + fmtDate(c.fwEnd) + '.'
+          : 'Ovulation can come a little later, so keep trying until ' + fmtDate(c.fwEnd) + '. An ovulation test can help you check the timing.' + est });
     if (notifPrefs.testDate)
       items.push({ tag: 'test-date' + id, t: at(c.testDate, '07:00'),
         title: 'You can take a pregnancy test',
